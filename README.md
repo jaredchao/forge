@@ -5,10 +5,11 @@ A Claude Code plugin that transforms Product Requirement Documents (PRDs) into p
 ## Features
 
 - **PRD to Specs**: Automatically generate technical specifications from requirement documents
-- **AI-Driven Development**: Execute development tasks with specialized AI agents
-- **Multi-Stage Review**: Spec compliance check + code quality review (Codex integration)
+- **AI-Driven Development**: Execute tasks with specialized discipline agents (platform, frontend, backend, database, contract, QA, security)
+- **Tiered Review**: Review depth scales with risk × size — never zero, never downgraded for high-risk work
+- **Checkpoint & Recovery**: Resume mid-task across sessions from state files, not chat history
+- **Learning Loop**: Structured, retrievable lessons that feed back into later features
 - **Change Management**: Support requirement changes with version tracking
-- **Lessons Learned**: Automatic documentation of architectural decisions and gotchas
 - **Single Repository Mode**: Unified docs and code structure
 
 ## Installation
@@ -298,4 +299,4 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 ---
 
-Built with [Claude Code](https://claude.ai/code) | Powered by Claude 4.6
+Built with [Claude Code](https://claude.ai/code) | Tuned for Claude 5 models

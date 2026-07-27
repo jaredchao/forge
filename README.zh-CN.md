@@ -1,14 +1,15 @@
 # Forge - PRD 驱动的自动化开发系统
 
-一个 Claude Code 插件，通过 AI 驱动的规格生成、自动化任务执行和多阶段质量审查，将产品需求文档（PRD）转化为生产就绪的代码。
+一个 Claude Code 插件，通过 AI 驱动的规格生成、自动化任务执行和分级质量审查，将产品需求文档（PRD）转化为生产就绪的代码。
 
 ## 特性
 
 - **PRD 转规格**：从需求文档自动生成技术规格说明
-- **AI 驱动开发**：使用专业 AI 代理执行开发任务
-- **多阶段审查**：规格合规性检查 + 代码质量审查（Codex 集成）
+- **AI 驱动开发**：按工种派发专业 agent（平台/前端/后端/数据库/合约/QA/安全）
+- **分级审查**：审查深度随「风险 × 体量」浮动——永不为零，高风险永不降级
+- **断点恢复**：跨会话从状态文件续跑，不依赖聊天历史
+- **自学习闭环**：结构化经验可被检索，回流到后续 feature
 - **变更管理**：支持需求变更并进行版本跟踪
-- **经验总结**：自动记录架构决策和踩坑经验
 - **单仓库模式**：统一的文档和代码结构
 
 ## 安装
@@ -30,125 +31,110 @@ claude plugin install forge
 
 ## 快速开始
 
-### 1. 初始化项目结构
+三步，三个命令。
+
+### 1. 写下你的需求
+
+把需求文档放进 `docs/prd/`：
+
+```
+your-project/
+└── docs/
+    └── prd/
+        └── feature.md
+```
+
+### 2. 生成规格
 
 ```bash
 cd your-project
-/forge:init
+/forge:start
 ```
 
-这将创建：
-```
-your-project/
-├── docs/
-│   ├── prd/          # 在此放置 PRD 文档
-│   └── specs/        # 生成的规格（自动创建）
-└── .claude/
-    ├── CLAUDE.md     # 项目上下文
-    └── rules/        # 编码规范
-```
+`start` 会在需要时先初始化 `.claude/`，读 `docs/prd/`，在 `docs/specs/{N}.{feature-name}/` 下生成 `requirements.md` + `design.md` + `tasks.md`。已有规格时再跑会进入**变更模式**（版本化更新需求，保留已完成任务）。
 
-### 2. 从 PRD 生成规格
-
-将需求文档放入 `docs/prd/`，然后：
+### 3. 自动开发并跟踪
 
 ```bash
-/forge:prd ~/path/to/your-project
+/forge:run        # 执行 N1–N8，自动从 RUN_STATE 续跑
+/forge:status     # 只读：阶段、进度、当前任务、下一步
 ```
 
-Forge 将：
-- 读取 `docs/prd/` 中的 PRD 文档
-- 分析项目架构和技术栈
-- 在 `docs/specs/{N}.{feature-name}/` 中生成 `requirements.md`、`design.md` 和 `tasks.md`
+`run` 会派发对应工种的 subagent，跑分级审查 + QA + 安全门，标记任务完成，直到所有 feature 实现完毕。
 
-### 3. 执行自动化开发
-
-```bash
-/forge:ai ~/path/to/your-project
-```
-
-Forge 将：
-- 使用专业代理按顺序执行任务
-- 每个任务完成后进行规格合规性审查
-- 运行 Codex 代码质量审查
-- 标记已完成任务并记录经验教训
-- 持续执行直到所有功能实现完成
-
-## 工作流程
+## 工作流
 
 ```
-PRD 文档
+需求（docs/prd/）
     ↓
-[/forge:prd] → 生成规格
+[/forge:start] → 规格：requirements.md + design.md + tasks.md
     ↓
-requirements.md + design.md + tasks.md
+[/forge:run] → 自动开发（N1–N8）
     ↓
-[/forge:ai] → 自动化开发
+每个 task（深度随风险 × 体量浮动）：
+  1. 派发匹配的工种 subagent（平台/后端/…）
+  2. 审查 —— Fast：仅 Codex · Standard/Full：Spec + Codex
+  3. QA + 安全门（条件化：E2E 仅针对用户可达入口）
+  4. 回写 AC → 标记完成 → 沉淀经验（RUN_STATE / STATUS / tasks）
     ↓
-对每个任务：
-  1. 匹配专业技能（前端/后端/QA）
-  2. 派发实现者子代理
-  3. 规格合规性审查
-  4. Codex 质量审查
-  5. 标记完成 + 记录经验
-    ↓
-生产就绪代码
+[/forge:status] 随时查看 → 生产就绪的代码
 ```
 
 ## 命令
 
-### `/forge:prd`
+Forge 对外只有 **3 个入口**，其余由 Controller 内部编排。
 
-从 PRD 文档生成开发规格。
+### `/forge:start` —— 把需求变成规格
 
-**新功能：**
-```bash
-/forge:prd ~/code/my-app
-```
-
-**变更请求：**
-```bash
-/forge:prd --change 1.user-auth "添加微信登录支持"
-/forge:prd --change 2 "更新验证逻辑"
-```
-
-### `/forge:ai`
-
-执行自动化开发工作流。
+把需求文档放进 `docs/prd/` 后运行。它自动判断该做什么：缺 `.claude/` 就初始化，生成规格（已有规格则进**变更模式**），大需求自动拆成多个 feature。
 
 ```bash
-/forge:ai ~/code/my-app
+/forge:start                       # 在当前项目目录运行
+/forge:start "增加微信登录"          # 已有规格时自动识别为变更
 ```
 
-### `/forge:init`
+### `/forge:run` —— 自动开发
 
-初始化 Forge 项目结构（创建 `docs/` 和 `.claude/` 目录）。
+执行 N1–N8 流水线，从 `RUN_STATE.md` 续跑当前任务并自动推进到下一个，直到全部完成。
 
 ```bash
-cd your-project
-/forge:init
+/forge:run
+/forge:run --feature 1.user-auth   # 高级：限定单个 feature
+/forge:run --stage review          # 高级：定点重入某个阶段
 ```
 
-## 专业技能
+### `/forge:status` —— 查看进度
 
-Forge 包含针对不同开发任务的专业代理：
+纯只读。汇报整体阶段、各 feature 进度、当前活动任务与 stage、安全发现、建议的下一步——全部来自状态文件。
 
-- **forge-implementer**：通用实现
-- **forge-frontend-engineer**：React/Vue/前端开发
-- **forge-backend-engineer**：后端/API 开发
-- **forge-database-engineer**：数据模型/migration/查询优化
+```bash
+/forge:status
+```
+
+### 内部 / 高级命令
+
+以上 3 个入口会自动编排它们，只在需要精细控制时单独运行：`/forge:init`（仅初始化项目上下文）、`/forge:prd`（生成规格 / `--change`）、`/forge:ai`（N1–N8 引擎，`/forge:run` 调用它）、`/forge:retro`（迭代复盘）。
+
+## 工种与技能
+
+- **forge-implementer**：通用兜底（无匹配工种时以 `general-purpose` 派发）
+- **forge-platform-engineer**：项目初始化与工程基建，语言无关（Node/Java/Python/Go/Rust/.NET…）——项目骨架、多模块/workspace、构建与依赖系统、Docker、CI/CD、env 脚手架
+- **forge-frontend-engineer**：React/Vue 等前端开发
+- **forge-backend-engineer**：后端 / API 开发
+- **forge-database-engineer**：数据建模、migration、查询优化
 - **forge-contract-engineer**：智能合约开发（EVM/Solana/Move）
-- **forge-qa-engineer**：测试和质量保证
+- **forge-qa-engineer**：测试与质量保证
+- **forge-security-engineer**：一等安全关卡——代码级审计（OWASP）+ 可选动态扫描，由 N6 在高风险变更时触发
 - **forge-doc-syncer**：文档同步
 
-辅助 skill（非每 task 派发，按需调用）：
+按需调用的辅助 skill（不按 task 派发）：
 
-- **forge-spec-writer**：需求文档 → requirements/design/tasks 规格
-- **forge-code-reviewer**：两轮代码审查 + 安全扫描（安全问题 Telegram 通知）
-- **forge-test-runner**：自动生成并运行单测/E2E + 可视化回归
+- **forge-spec-writer**：规格文档生成
+- **forge-code-reviewer**：两轮代码审查 + 安全扫描
+- **forge-test-runner**：自动生成并运行单测 / E2E + 视觉回归
 - **forge-security**：基于 METATRON 的部署目标渗透测试
 
-各开发工种同时以 **subagent 形式**提供（`agents/forge-*-engineer`，含 frontend/backend/database/contract/qa），自带工具沙箱与 `model: sonnet`，N2 并行时按工种派发、上下文天然隔离；subagent 内部强制加载同名 skill 作为唯一行为准则。
+各工程工种（平台/前端/后端/数据库/合约/QA/安全）同时以 **subagent** 形式暴露（`agents/forge-*-engineer`），各带工具沙箱与 `model: sonnet`。N2 按工种派发以获得天然的上下文隔离，每个 subagent 加载同名 skill 作为唯一行为准则来源。subagent 对状态文件只读——只有 Controller 写 specs/状态（单写入者规则）。
 
 ## 架构
 
@@ -161,11 +147,15 @@ your-project/
 │   │   └── feature-spec.md
 │   └── specs/                  # 输出：生成的规格
 │       ├── 1.user-auth/
-│       │   ├── requirements.md # 功能需求
+│       │   ├── requirements.md # 功能需求与验收标准
 │       │   ├── design.md       # 技术设计
-│       │   └── tasks.md        # 任务分解
+│       │   └── tasks.md        # 任务拆解
 │       ├── 2.payment/
-│       └── LESSONS.md          # 经验教训
+│       ├── STATUS.md           # 全局看板（单写入者）
+│       ├── RUN_STATE.md        # 运行态现场（单写入者；恢复点）
+│       ├── memory/             # 可检索经验：INDEX.md + 每条一文件
+│       ├── security/           # 各 feature 的安全报告
+│       └── LESSONS.md          # 人读的滚动摘要
 ├── .claude/
 │   ├── CLAUDE.md               # 项目上下文
 │   └── rules/                  # 编码规范
@@ -174,76 +164,109 @@ your-project/
 
 ### 审查流程
 
-每个任务都要经过两个强制审查阶段：
+审查深度随**风险 × 体量**浮动，由 Router 在派发时一并判定：
 
-1. **规格合规性审查**：验证实现是否完全符合需求
-2. **Codex 质量审查**：检查代码质量、安全性（OWASP Top 10）和最佳实践
+| 档位 | 条件 | 阶段 |
+| ---- | ---- | ---- |
+| **Fast** | 低风险、≤2 文件、不跨模块 | 仅 Codex（同时顺带核对 task 规格） |
+| **Standard** | 跨文件 / 跨模块 / 契约变更 | **Spec 合规** → **Codex 质量** |
+| **Full** | 认证、支付、合约、对外接口、敏感数据 | 两段 + 强制 QA 与安全门 |
 
-审查失败会触发自动修复后再继续。
+1. **Spec 合规审查**：验证实现与规格严格一致——不多也不少
+2. **Codex 质量审查**：代码质量、逻辑缺陷、安全问题（OWASP Top 10）
+
+两条不变量在任何档位都成立：**至少一道正确性审查不可为零**，**高风险变更永不降级**。审查未过会自动触发修复。reviewer 意见冲突时由 Codex 仲裁该次冲突——但它不因此成为 Spec / QA / 安全的唯一放行权。
+
+### 断点恢复（`RUN_STATE.md`）
+
+Forge 在 `docs/specs/RUN_STATE.md` 中跟踪每个 task 的阶段生命周期（`IMPLEMENTING → VERIFYING → REVIEWING → QA → DONE → IDLE`）。配合 `tasks.md` 的 checkbox 与记录的 Git 基线（commit + 工作树文件快照），重跑 `/forge:run` 可以**中段续跑**——断在审查阶段就从审查阶段接上，而不是重做整个 task——并在继续前校验现场没有被改动过。恢复过程完全不依赖聊天历史。
+
+checkbox 是提交点：task 只有在审查、QA、AC 回写**全部完成之后**才会被标 `[x]`，所以「跳过已 `[x]` 的 task」永远不会等于跳过某道质量门。若基线显示有预期外的改动，Forge 会置 `BLOCKED` 并给出精确恢复指令，而不是猜着往下跑。
+
+`RUN_STATE.md`、`STATUS.md`、`tasks.md`、`requirements.md`、`memory/`、`LESSONS.md` 遵守**单写入者**规则：只有 Controller 写。subagent 只回报结果、从不碰状态文件，因此并行作业不会破坏恢复点。
+
+### 自学习闭环（`memory/`）
+
+经验是结构化、可检索的，而不只是追加的流水账。task 完成后 Controller 把踩坑、决策、可复用封装写入 `docs/specs/memory/{slug}.md`（带 `type`/`tags` frontmatter）并登记进 `INDEX.md`。后续 feature 启动时按关键词检索该索引，注入命中度最高的若干条（≤5）——这一轮学到的，下一轮读得到。命中已知高危踩坑会抬高 Router 的难度档。
+
+### 执行路由（Router）
+
+Controller 不用固定的派发策略，而是对 feature（粗判）和每个 task（细判）各判一次，一次给出**执行路径 + 工种 + 审查档位**：
+
+- `inline` —— Controller 自己实现，省掉 subagent 冷启动。仅限微小、低风险改动，高风险绝不使用
+- `single` —— 派一个具名工种 subagent（默认路径）
+- `serial` —— 有依赖的任务逐个串行
+- `swarm` —— 无依赖任务并行，各自在独立的 `git worktree` 中作业
+
+所有路径在审查前都回到 Controller 收口。选定的路径记录在 `RUN_STATE.md` 中。
+
+### 出站脱敏门
+
+任何内容离开本机之前——调 Codex 审查、外部 API、Telegram 通知、写入 `memory/`——Forge 会扫描硬编码密钥、客户真实 PII、内网地址并替换为占位符。无法安全脱敏时暂停而不是发出去。本地 subagent 之间互传不拦截。
 
 ## 配置
 
 ### 项目上下文（`.claude/CLAUDE.md`）
 
-定义技术栈、架构和约定：
+定义你的技术栈、架构与约定：
 
 ```markdown
-# 项目：我的应用
+# Project: My App
 
-## 技术栈
-- 前端：React + TypeScript
-- 后端：Node.js + Express
-- 数据库：PostgreSQL
+## Tech Stack
+- Frontend: React + TypeScript
+- Backend: Node.js + Express
+- Database: PostgreSQL
 
-## 架构
-- 使用 pnpm workspaces 的 Monorepo
-- 带 OpenAPI 规范的 REST API
+## Architecture
+- Monorepo with pnpm workspaces
+- REST API with OpenAPI specs
 ```
 
-### 编码规则（`.claude/rules/`）
+### 编码规范（`.claude/rules/`）
 
-添加项目特定规则：
-- `security.md` - 安全要求
-- `testing.md` - 测试覆盖率标准
-- `style.md` - 代码风格指南
+添加项目专属规则：
+- `security.md` —— 安全要求
+- `testing.md` —— 测试覆盖标准
+- `style.md` —— 代码风格指南
 
 ## 示例
 
-查看 `examples/` 目录中的示例项目：
-- `examples/simple-webapp/` - 基础 Web 应用
-- `examples/api-service/` - REST API 服务
-- `examples/monorepo/` - 多包 Monorepo
+见 `examples/` 目录下的示例项目：
+- `examples/simple-webapp/` —— 基础 Web 应用
+- `examples/api-service/` —— REST API 服务
+- `examples/monorepo/` —— 多包 monorepo
 
 ## 高级用法
 
 ### 变更管理
 
-当需求变更时：
+需求变更时：
 
 ```bash
-/forge:prd --change 1.user-auth "添加 OAuth2 支持"
+/forge:prd --change 1.user-auth "增加 OAuth2 支持"
 ```
 
-Forge 将：
-- 更新 `requirements.md` 并进行版本跟踪
-- 修改 `design.md` 中受影响的部分
-- 在 `tasks.md` 中标记变更/删除/新增的任务
+Forge 会：
+- 带版本跟踪地更新 `requirements.md`
+- 修改 `design.md` 中受影响的章节
+- 在 `tasks.md` 中标记变更 / 废弃 / 新增的任务
 - 保留已完成的任务
 
 ### 并行执行
 
-无依赖关系的任务会自动并行执行。
+无依赖的任务会派发给并行 subagent——但**前提是每个都在独立的 `git worktree` 中运行**，否则它们会互相踩工作树、污染 diff 归属。不满足 worktree 隔离时，Forge 只把它们标为「并行候选」，实际降级为串行执行。
 
 ### 上下文管理
 
-- 子代理在任务间提供天然的上下文隔离
-- 控制器在上下文使用达到 80% 时执行 `/compact`
-- 功能间执行 `/clear` 以重置上下文
+- subagent 在任务间提供天然的上下文隔离
+- Controller 在上下文用量达 80% 时执行 `/compact`
+- feature 之间 `/clear` 重置上下文
 
 ## 故障排除
 
 ### "docs/prd/ not found"
-在运行 `/forge:prd` 之前，请将 PRD 文档放入 `{PROJECT_DIR}/docs/prd/`。
+运行 `/forge:start` 前，先把需求文档放进 `{PROJECT_DIR}/docs/prd/`。
 
 ### "No code repository detected"
 确保项目中有 `package.json`、`Cargo.toml`、`go.mod` 或 `pyproject.toml`。
@@ -274,4 +297,4 @@ MIT 许可证 - 详见 [LICENSE](LICENSE)
 
 ---
 
-使用 [Claude Code](https://claude.ai/code) 构建 | 由 Claude 4.6 驱动
+使用 [Claude Code](https://claude.ai/code) 构建 | 面向 Claude 5 系列模型调优
