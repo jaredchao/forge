@@ -1,0 +1,24 @@
+commands/run.md
+  s_8ff67e0eb15dd8::t_9514d47392f746 3,5,7,9
+commands/ai.md
+  s_8ff67e0eb15dd8::t_320bd31337da00 97,101,105-109
+  s_8ff67e0eb15dd8::t_47b4c04590dd2d 4
+commands/status.md
+  s_8ff67e0eb15dd8::t_06665510cf3de1 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "c8e1bd0fd0ac1688d2e9d9f949da6263f8a5b08a",
+  "prompts": {},
+  "sessions": {
+    "s_8ff67e0eb15dd8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9159ed87-1acd-4fcc-896f-c3fb53ead3d5",
+        "model": "claude-opus-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
