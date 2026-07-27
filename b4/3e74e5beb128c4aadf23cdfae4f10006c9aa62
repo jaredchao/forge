@@ -1,0 +1,37 @@
+commands/forge-ai-nodes/N6-qa-eval.md
+  s_8ff67e0eb15dd8::t_1089a48d79f2b9 5-6
+  s_8ff67e0eb15dd8::t_2afc542aea44da 74
+  s_8ff67e0eb15dd8::t_8b682a94026b57 115
+commands/forge-ai-nodes/N2-enter-feature.md
+  s_8ff67e0eb15dd8::t_304b57692276e7 11-14,16,20-23
+  s_8ff67e0eb15dd8::t_80be00ae7951d2 34-35,38-39
+commands/forge-ai-nodes/N4-review.md
+  s_8ff67e0eb15dd8::t_10fb7bccc5f132 90
+  s_8ff67e0eb15dd8::t_5a3c4d2dd2cddf 75
+commands/ai.md
+  s_8ff67e0eb15dd8::t_e0bf742e97727c 148-149,152
+  s_8ff67e0eb15dd8::t_5efbe7451764cc 159,162-163
+  s_8ff67e0eb15dd8::t_0f1604d5962ebb 281
+  s_8ff67e0eb15dd8::t_c96d149bcdcbe9 60,63
+  s_8ff67e0eb15dd8::t_15e59c119bf263 153
+commands/forge-ai-nodes/N1-init.md
+  s_8ff67e0eb15dd8::t_e6a6b28cf3d307 22-24
+commands/forge-ai-nodes/N5-mark-done.md
+  s_8ff67e0eb15dd8::t_2de85e4fa06b05 1,5,7,9,13,53-68,71-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "b43e74e5beb128c4aadf23cdfae4f10006c9aa62",
+  "prompts": {},
+  "sessions": {
+    "s_8ff67e0eb15dd8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9159ed87-1acd-4fcc-896f-c3fb53ead3d5",
+        "model": "claude-opus-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
