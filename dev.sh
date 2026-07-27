@@ -9,6 +9,11 @@
 # 进会话后:
 #   /plugin list      确认 forge 来自 --plugin-dir
 #   /reload-plugins   改了 agents/commands/plugin.json 后重新加载（改 SKILL.md 文本会自动生效）
+#
+# 注意: 本脚本使用 --dangerously-skip-permissions 跳过全部工具权限确认，
+#       仅用于在可信目录里迭代插件本身（/forge:ai 会派发大量 subagent，
+#       逐个确认无法工作）。不要在不可信的仓库或生产环境用它。
+#       需要权限确认时改用: claude --plugin-dir "$PLUGIN_DIR"
 
 set -euo pipefail
 

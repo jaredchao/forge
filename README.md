@@ -154,8 +154,9 @@ your-project/
 │       ├── 2.payment/
 │       ├── STATUS.md           # Global board (single-writer)
 │       ├── RUN_STATE.md        # Runtime state (single-writer; resume point)
+│       ├── memory/             # Retrievable lessons: INDEX.md + one file per entry
 │       ├── security/           # Security reports per feature
-│       └── LESSONS.md          # Lessons learned
+│       └── LESSONS.md          # Human-readable rolling summary
 ├── .claude/
 │   ├── CLAUDE.md               # Project context
 │   └── rules/                  # Coding standards
@@ -164,18 +165,45 @@ your-project/
 
 ### Review Process
 
-Every task goes through two mandatory review stages:
+Review depth scales with **risk × size**. The router picks a tier when it dispatches the task:
 
-1. **Spec Compliance Review**: Verifies implementation matches requirements exactly
-2. **Codex Quality Review**: Checks code quality, security (OWASP Top 10), and best practices
+| Tier | When | Stages |
+| ---- | ---- | ------ |
+| **Fast** | Low risk, ≤2 files, no cross-module reach | Codex only (it also cross-checks the task spec) |
+| **Standard** | Cross-file / cross-module / contract change | **Spec Compliance** → **Codex Quality** |
+| **Full** | Auth, payments, contracts, public surface, sensitive data | Both stages + mandatory QA and security gates |
 
-Failed reviews trigger automatic fixes before proceeding.
+1. **Spec Compliance Review**: Verifies implementation matches requirements exactly — nothing more, nothing less
+2. **Codex Quality Review**: Checks code quality, logic defects, security (OWASP Top 10)
+
+Two invariants hold at every tier: **at least one correctness review always runs**, and **high-risk changes can never be downgraded**. Failed reviews trigger automatic fixes before proceeding. When reviewers disagree, Codex arbitrates that specific conflict — it does not become the sole gatekeeper for spec, QA, or security.
 
 ### Checkpoint & Recovery (`RUN_STATE.md`)
 
-Forge tracks a per-task lifecycle (`IMPLEMENTING → VERIFYING → REVIEWING → QA → DONE`) in `docs/specs/RUN_STATE.md`. Combined with `tasks.md` checkboxes and a recorded Git/spec-fingerprint baseline, this lets a re-run of `/forge:ai` **resume mid-task** (e.g. restart at the review stage instead of redoing the whole task) and verify the working tree still matches before continuing — recovery never relies on chat history.
+Forge tracks a per-task lifecycle (`IMPLEMENTING → VERIFYING → REVIEWING → QA → DONE → IDLE`) in `docs/specs/RUN_STATE.md`. Combined with `tasks.md` checkboxes and a recorded Git baseline (commit + working-tree file snapshot), this lets a re-run of `/forge:run` **resume mid-task** — restart at the review stage instead of redoing the whole task — and verify nothing changed underneath it before continuing. Recovery never relies on chat history.
 
-`RUN_STATE.md`, `tasks.md`, `requirements.md`, and `LESSONS.md` follow a **single-writer** rule: only the controller writes them. Subagents return results and never touch state files, so parallel work can't corrupt the resume point.
+The checkbox is the commit point: a task is only marked `[x]` **after** review, QA, and AC write-back have all completed, so a skipped `[x]` can never mean a skipped quality gate. If the baseline shows unexpected edits, Forge marks the task `BLOCKED` with a precise recovery instruction rather than guessing.
+
+`RUN_STATE.md`, `STATUS.md`, `tasks.md`, `requirements.md`, `memory/`, and `LESSONS.md` follow a **single-writer** rule: only the controller writes them. Subagents return results and never touch state files, so parallel work can't corrupt the resume point.
+
+### Learning Loop (`memory/`)
+
+Lessons are structured and retrievable, not just appended prose. On finishing a task the controller writes pitfalls, decisions, and reusable patterns to `docs/specs/memory/{slug}.md` with `type`/`tags` frontmatter, and indexes them in `INDEX.md`. When a later feature starts, Forge searches that index by keyword and injects the top matches (≤5) into context — so what one feature learned, the next one reads. A hit on a known high-risk pitfall raises the router's difficulty tier for that work.
+
+### Execution Router
+
+Instead of a fixed dispatch policy, the controller judges each feature (coarse) and each task (fine) once, emitting **execution path + discipline + review tier** together:
+
+- `inline` — controller implements directly, skipping subagent cold-start. Tiny, low-risk changes only; never for high-risk work.
+- `single` — one named discipline subagent (the default).
+- `serial` — dependent tasks, one at a time.
+- `swarm` — independent tasks in parallel, each in its own `git worktree`.
+
+Every path converges back to the controller before review. The chosen route is recorded in `RUN_STATE.md`.
+
+### Data Egress Gate
+
+Before anything leaves the machine — a Codex review call, an external API, a Telegram notification, or a `memory/` write — Forge scans for hardcoded secrets, real customer PII, and internal hostnames, and replaces them with placeholders. If a payload can't be safely redacted, the run pauses instead of sending it. Local subagent-to-subagent handoffs are not gated.
 
 ## Configuration
 
