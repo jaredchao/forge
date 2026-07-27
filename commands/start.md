@@ -1,7 +1,5 @@
 # /forge:start — 把需求变成可执行规格（入口 1/3）
 
-> **这是一个 command，不是 skill。** 注入即指令，直接按下面编排执行，不要去找名为 `forge-start` 的 skill。
-
 `$ARGUMENTS` — 项目路径（记为 `PROJECT_DIR`）；未提供则取当前工作目录（cwd）。可附带变更描述。
 
 这是规格设置的**统一入口**：Controller 自动判断要做哪些内部步骤（初始化 / 新建规格 / 需求变更 / 大需求拆分），用户不必区分 init/prd。

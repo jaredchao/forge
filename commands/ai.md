@@ -1,7 +1,7 @@
 # /forge:ai — 自动开发
 
-> **这是一个 command，不是 skill。** 注入即指令——直接从下面的流程开始执行，**不要去查找或 invoke 任何名为 `forge-ai` / `forge:ai` 的 skill（不存在）**。各 `forge-*` skill 是流程中途派发 subagent 时才用的，不是本命令的入口。
 > **内部引擎**——日常请用入口 `/forge:run`（它按本文件的 N1–N8 流程执行）。`/forge:ai` 作为别名/高级入口保留。
+> 各 `forge-*` skill 是流程中途派发 subagent 时加载的，不是本命令的入口。
 
 `$ARGUMENTS` — 项目仓库路径（记为 `PROJECT_DIR`）。单仓库模式：docs 与代码在同一仓库内。
 
@@ -94,17 +94,19 @@ START
 
 ---
 
-## 状态文件总览（单写入者，仅 Controller 可写）
-
-`/forge:ai` 维护三个层次的状态文件，构成断点恢复与全局观察的唯一事实源（不依赖聊天历史）：
+## 状态文件（断点恢复的唯一事实源，不依赖聊天历史）
 
 | 文件 | 粒度 | 看什么 |
 | ---- | ---- | ---- |
-| `docs/specs/STATUS.md` | 全局 | 整体阶段、各 feature 进度、物料清单、当前活动任务 |
+| `docs/specs/STATUS.md` | 全局 | 整体阶段、各 feature 进度、物料清单 |
 | `docs/specs/{N}.{feature}/tasks.md` | 任务 | 每个 task 的完成与变更生命周期（`[ ]/[x]/[CHANGED]/[DROPPED]`） |
 | `docs/specs/RUN_STATE.md` | 现场 | 当前活动任务卡在哪个 stage + 恢复基线 |
 
-外加 `requirements.md`（AC 状态）、`docs/specs/security/{N}.{feature}.md`（安全专项报告）、`docs/specs/memory/`（结构化记忆 + INDEX，自学习闭环的存储）。以上文件全部遵守**单写入者**纪律。
+外加 `requirements.md`（AC 状态）、`docs/specs/security/{N}.{feature}.md`（安全报告）、`docs/specs/memory/`（结构化记忆 + INDEX）。
+
+### 单写入者纪律（硬约束）
+
+以上文件**只有主流程（Controller）可以写**，所有 subagent 一律禁止——它们只把结论通过最终回报返回，由 Controller 统一落盘。这样并行 subagent 不会互相踩状态，恢复时状态始终自洽。
 
 ### STATUS.md 结构
 
@@ -127,14 +129,6 @@ START
 ## 物料清单
 - 各 feature 的 requirements/design/tasks 是否齐备
 ```
-
-## 运行态文件 RUN_STATE.md 与单写入者
-
-为支持「中段恢复」和「跨会话不依赖聊天历史」，`/forge:ai` 维护一份运行态现场文件 `{PROJECT_DIR}/docs/specs/RUN_STATE.md`。它与 `tasks.md`（任务生命周期）、`requirements.md`（AC）共同构成断点恢复的唯一事实源。
-
-### 单写入者纪律（硬约束）
-
-**只有主流程（Controller，含 N3–N6 状态写入与 N5 落盘）可以写** `RUN_STATE.md`、`tasks.md`、`requirements.md`、`LESSONS.md`。**所有 subagent（implementer / 各工种 / reviewer / QA）一律禁止写这些文件**——它们只把结论通过最终回报返回，由 Controller 统一落盘。这样并行 subagent 不会互相踩状态，恢复时状态也始终自洽。
 
 ### 阶段生命周期（stage）
 

@@ -1,6 +1,5 @@
 # /forge:retro — 迭代复盘
 
-> **这是一个 command，不是 skill。** 注入即指令，直接执行，不要去找名为 `forge-retro` 的 skill。
 > 通常在 `/forge:run` 收尾后手动运行做复盘；也可随时单独运行。
 
 `$ARGUMENTS` — 项目仓库路径（记为 `PROJECT_DIR`）；**未提供则取当前工作目录（cwd）**。可选 `--feature {N}.{feature-name}` 只复盘单个 feature。
