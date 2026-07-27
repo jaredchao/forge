@@ -1,0 +1,31 @@
+agents/forge-security-engineer.md
+  s_8ff67e0eb15dd8::t_4466439c6ccffc 40-50
+dev.sh
+  s_8ff67e0eb15dd8::t_60f64d01cb2890 12-16
+CHANGELOG.md
+  s_8ff67e0eb15dd8::t_12367ea634c142 35-36
+  s_8ff67e0eb15dd8::t_7923aa1a6ea6bc 8
+  s_8ff67e0eb15dd8::t_2614965fb3c98a 25
+  s_8ff67e0eb15dd8::t_7c133b7635c31d 17
+  s_8ff67e0eb15dd8::t_6ffd7f007a892f 15
+README.md
+  s_8ff67e0eb15dd8::t_cb53ac929f1bff 168,170-174,176-179
+  s_8ff67e0eb15dd8::t_0d819aacb5f395 183-204,206
+  s_8ff67e0eb15dd8::t_17d25de8c6fa58 157,159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "9b23ef50ea32f6e3ca67a39560096ae0b0e3714f",
+  "prompts": {},
+  "sessions": {
+    "s_8ff67e0eb15dd8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9159ed87-1acd-4fcc-896f-c3fb53ead3d5",
+        "model": "claude-opus-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
