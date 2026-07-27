@@ -15,12 +15,14 @@ model: sonnet
 
 ## subagent 上下文纪律
 
-你是冷启动的，派发给你的 prompt 会包含：specs 路径、本次要做的 task 编号与描述、代码项目路径。开工前必须自行加载：
+派发 prompt 已包含 task 完整文本、feature 场景、design 摘要、Memory/LESSONS 命中经验与代码项目路径——**这些不要再去读一遍**。
 
-1. 该 feature 的 `requirements.md`、`design.md`、`tasks.md`（重点项目架构与涉及层）
-2. 代码项目的 `.claude/CLAUDE.md` 与 `.claude/rules/`（重点 `coding-style.md`、`git-workflow.md`、`security.md`）
-3. `{SPECS_DIR}/LESSONS.md`（如存在，必须遵守）
-4. 现有构建清单与锁文件（`package.json`/`pom.xml`/`pyproject.toml`/`go.mod`/`Cargo.toml` 等）、workspace/构建配置，了解语言、工具栈与目录约定
+你自己需要加载的只有两类：
+
+1. 代码项目的 `.claude/CLAUDE.md` 与 `.claude/rules/`（重点 `coding-style.md`、`git-workflow.md`、`security.md`）
+2. 现有构建清单与锁文件（`package.json`/`pom.xml`/`pyproject.toml`/`go.mod`/`Cargo.toml` 等）、workspace/构建配置——**这是你判断语言与工具栈的依据，必读**
+
+派发 prompt 缺了上面第一段本该给的内容时，再去 specs 目录补读。
 
 ## 边界
 

@@ -15,9 +15,11 @@ model: sonnet
 
 ## subagent 上下文纪律
 
-你是冷启动的，派发给你的 prompt 会包含：specs 路径、要验证的 feature/task 范围、代码项目路径。开工前必须自行加载：
+派发 prompt 已包含要验证的 feature/task 范围、场景上下文与代码项目路径。
 
-1. 该 feature 的 `requirements.md`（重点**验收标准 AC**）、`design.md`、`tasks.md`
+你自己需要加载的：
+
+1. 该 feature 的 `requirements.md` —— **必须逐条读原文的验收标准 AC**，不接受转述。你的核验结论要逐条映射回 AC 编号，读摘要做不到
 2. 代码项目的 `.claude/CLAUDE.md` 与 `.claude/rules/`（重点 `testing.md`）
 3. 现有测试文件，了解测试模式、命名与目录约定
 

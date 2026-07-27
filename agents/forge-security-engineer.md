@@ -16,11 +16,13 @@ model: sonnet
 
 ## subagent 上下文纪律
 
-你是冷启动的，派发给你的 prompt 会包含：specs 路径、本 feature 范围、本次变更文件 diff/清单、代码项目路径、（可选）部署目标。开工前必须自行加载：
+派发 prompt 已包含本 feature 范围、变更文件 diff/清单、代码项目路径与（可选）部署目标。
 
-1. 该 feature 的 `requirements.md`（重点**安全相关需求与 AC**）、`design.md`（重点「安全考虑」段）
-2. 代码项目的 `.claude/CLAUDE.md` 与 `.claude/rules/`（重点 `security.md`）
-3. 本次变更涉及的实际代码（**读真实代码，不信任实现报告**）
+你自己需要加载的：
+
+1. **本次变更涉及的实际代码** —— 读真实代码，不信任实现报告，也不信任 diff 摘要。这是你和其他工种最大的区别
+2. 该 feature 的 `requirements.md` 的安全相关需求与 AC、`design.md` 的「安全考虑」段 —— 读原文
+3. 代码项目的 `.claude/CLAUDE.md` 与 `.claude/rules/`（重点 `security.md`）
 
 ## 审查重点（至少覆盖）
 

@@ -62,7 +62,11 @@
 
 **Inline 路径**：Controller 自己加载对应工种 skill（`Skill` 工具）inline 实现，不派 subagent；完成后同样进 N4。仅限 Router 判为 Inline 的微小、低风险 task。
 
-派发 prompt（Inline 时为 Controller 自己的执行上下文）都须备齐以下内容（不让 subagent 漫读文件）：
+### 上下文交接契约
+
+Controller 与 subagent 的分工是固定的——**Controller 已经读过的，直接传；只有 Controller 没读过的，才让 subagent 自己去读**。避免同一份内容被读两遍。
+
+**派发 prompt 必须备齐**（Inline 时为 Controller 自己的执行上下文）：
 
 - task 完整文本（从 tasks.md 提取，逐字传入）
 - 场景上下文（当前 feature 位置、依赖、架构背景）
@@ -70,7 +74,14 @@
 - 相关 design.md 模块设计摘要
 - **N2 检索注入的 Memory 命中经验**（`memory/{slug}.md` 与本 task 相关的踩坑/决策/复用）+ LESSONS.md 如有
 
-> **单写入者提醒**：派发 prompt 中必须明确告知 subagent **禁止修改任何 specs/状态文件**（`tasks.md`、`requirements.md`、`RUN_STATE.md`、`STATUS.md`、`LESSONS.md`、`memory/`），结论一律通过最终回报返回，由 Controller 落盘。
+**留给 subagent 自己加载**（体量大或与工种强相关，不适合 Controller 代读）：
+
+- 项目的 `.claude/CLAUDE.md` 与 `.claude/rules/`
+- 本工种相关的现有代码与约定
+
+各 `agents/forge-*-engineer.md` 已按这份契约声明各自要读什么，派发 prompt 不必重复交代。
+
+> 单写入者规则由各 agent 文件自带，无需在派发 prompt 里重述。**例外**：走 `general-purpose` 兜底时没有 agent 文件，规则由 `implementer-prompt.md` 模板承载。
 
 ## 处理 Subagent 状态
 
