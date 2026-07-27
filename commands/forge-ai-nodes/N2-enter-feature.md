@@ -8,15 +8,19 @@
 
 当 N1 发现 RUN_STATE.md 存在活动任务（stage ∈ IMPLEMENTING/VERIFYING/REVIEWING/QA/BLOCKED）时，**先校验现场再决定动作，禁止盲目续跑或盲目重做**。校验只看 git 原生状态（specs 是 git 跟踪文件，无需另算指纹）：
 
-1. **Git 现场**：当前 `git rev-parse --short HEAD` 与基线 `git_commit` 是否一致；`git status --porcelain` 是否仍 `clean`
-2. **活动任务唯一**：RUN_STATE 的 `task` 在 tasks.md 中存在且仍为未完成
+1. **Commit 现场**：当前 `git rev-parse --short HEAD` 与基线 `git_commit` 是否一致
+2. **改动差集**：当前 `git status --porcelain` 的文件清单减去基线 `git_dirty_files`，得到**新增改动集**。
+   注意判据是「相对基线有无新增改动」，**不是「worktree 是否 clean」**——task 实现完成后 worktree 必然 dirty，用 clean 做前提会让中段续跑永远命中不了。
+3. **活动任务唯一**：RUN_STATE 的 `task` 在 tasks.md 中存在且仍为未完成
 
-按校验结果分支：
+按校验结果分支（自上而下取首个命中）：
 
 | 校验结果 | 动作 |
 | ---- | ---- |
-| commit 一致 + worktree clean + stage 有效 | **中段续跑**：直接从该 stage 进入对应节点（见下表），不重做已通过阶段 |
-| commit 变了 / worktree dirty（恢复期间有改动） | 核对改动是否落在本 feature 的 specs：动了 specs → 标 `[CHANGED]`，清旧结论与 stage，从 N3 重做；只动了代码且属本 task → 续跑前先核对 | 
+| commit 一致 + 新增改动集为空 + stage 有效 | **中段续跑**：直接从该 stage 进入对应节点（见下表），不重做已通过阶段 |
+| 新增改动**只落在本 task 的产出文件**（对照 tasks.md / design.md 声明的文件范围） | 视为本 task 自身产出（如 subagent 写完代码后中断），**中段续跑** |
+| 新增改动落在 `docs/specs/` 下 | 规格被改 → 标 `[CHANGED]`，清旧结论与 stage，从 N3 重做 |
+| commit 变了 / 新增改动落在本 task 范围外 | 置 `stage: BLOCKED`，输出 diff 摘要 + 精确恢复指令，升级用户，不擅自续跑 |
 | 活动任务不唯一 / 无法判定 | 置 `stage: BLOCKED`，输出诊断与精确恢复指令，升级用户，不擅自续跑 |
 | stage=BLOCKED | 读取 RUN_STATE 里的 reason/recovery，先尝试自动恢复；无果再升级用户 |
 
@@ -27,10 +31,12 @@
 | IMPLEMENTING | 重新派发 N3 实现 subagent（实现可能未完成） |
 | VERIFYING | 直接进 N4 阶段1（Spec 合规审查） |
 | REVIEWING | 直接进 N4 阶段2（Codex 审查） |
-| QA | 直接进 N6 重新触发 QA |
-| DONE | 该 task 已完成但未清场 → 补打 `[x]` 并清 RUN_STATE 为 IDLE |
+| QA | 直接进 N6 重新触发 QA / 安全专项 |
+| DONE | 审查与 QA 已过但未落盘 → 进 N5 补完（回写 AC → 打 `[x]` → 清 IDLE） |
 
 > 核心：恢复不依赖聊天历史，只由 RUN_STATE.md + tasks.md + Git 现场共同确定下一步。
+>
+> 上面第 2 条「`[x]` 已完成 → 跳过」之所以安全，正是因为 `[x]` 由 N5 在 N6 之后才打——`[x]` 一旦出现即代表审查、QA、AC 回写全部完成，跳过不会丢任何质量门。
 
 ## Learning Loop — Memory 读端（检索注入）
 

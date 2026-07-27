@@ -1,30 +1,16 @@
-# N5: 标记完成
+# N5: 标记完成（统一落盘）
 
 **强制，不可跳过。** 遗漏会导致断点恢复时重复执行任务。
 
-本节点由 **Controller（唯一状态写入者）** 执行，要标三类东西：**RUN_STATE.md 的 stage**、**tasks.md 的任务 checkbox**（每个 task 后都跑）和 **requirements.md 的 AC checkbox**（仅在 N6 QA 返回 PASS / MANUAL_REQUIRED 后跑）。subagent 不参与任何写入。
+本节点是 **Controller（唯一状态写入者）** 的统一落盘点，**在 N6 之后执行**（未触发 QA 的 task 从 N4 直落本节点）。按顺序写三处：**requirements.md 的 AC checkbox** → **tasks.md 的任务 checkbox** → **RUN_STATE.md 的 stage 与恢复基线**。subagent 不参与任何写入。
 
-## 步骤 A：标 tasks.md（每个 task 后必跑）
+> **为什么 AC 在前、`[x]` 在后**：`[x]` 的语义是「审查 + QA + AC 全部完成」。一旦打上，N2 恢复时就会按「`[x]` 已完成 → 跳过」略过该 task。若在 QA 或 AC 回写之前打勾，中断后这些质量门会被静默丢弃。
 
-1. 先把 RUN_STATE `stage` 置为 `DONE`（表示审查/QA 已全部通过，准备落盘）
-2. 用 Edit 工具打开 tasks.md，找到当前任务对应的行
-3. 将 `- [ ]` 改为 `- [x]`，**仅改 checkbox，不改其他内容**
-4. **立即验证**：改完后重新读取 tasks.md，确认该任务确实已标记为 `[x]`
-5. 清场：把 RUN_STATE 活动任务清为 `stage: IDLE`、无 `task`，并刷新「恢复基线」（git_commit / worktree / 指纹），作为下一 task 的可信起点
-6. 刷新 `STATUS.md`：更新当前 feature 的 `done/total` 计数与状态（全部完成则该 feature 标 done）；若仍有未完成任务，`phase` 保持 `IN_PROGRESS`
-
-```diff
-- - [ ] T-007: 安装依赖 ~5min
-+ - [x] T-007: 安装依赖 ~5min
-```
-
-> 顺序很关键：先 `DONE` 再打 `[x]` 再清 `IDLE`。任一步后中断，N2 都能据 stage 判断是「补打 [x]」还是「已干净」，不会重复执行整个 task。
-
-## 步骤 B：回写 requirements.md 的 AC（仅在 N6 完成且返回 PASS / MANUAL_REQUIRED 后跑）
+## 步骤 1：回写 requirements.md 的 AC（仅在 N6 返回 PASS / MANUAL_REQUIRED 时跑）
 
 ### 触发条件
 
-只有从 N6 收到「🔁 AC 回写指令」段时才执行；普通 task 完成（未触发 QA）跳过本步骤。
+只有从 N6 收到「🔁 AC 回写指令」段时才执行；普通 task 完成（未触发 QA）跳过本步骤，直接进步骤 2。
 
 ### 执行规则
 
@@ -64,10 +50,26 @@
 - 把"代码里看起来实现了"等同于 AC 通过
 - 批量回写后不验证
 
+## 步骤 2：标 tasks.md 并清场（每个 task 后必跑）
+
+1. 先把 RUN_STATE `stage` 置为 `DONE`（表示审查、QA 与 AC 回写已全部完成，准备落盘）
+2. 用 Edit 工具打开 tasks.md，找到当前任务对应的行
+3. 将 `- [ ]` 改为 `- [x]`，**仅改 checkbox，不改其他内容**
+4. **立即验证**：改完后重新读取 tasks.md，确认该任务确实已标记为 `[x]`
+5. 清场：把 RUN_STATE 活动任务清为 `stage: IDLE`、无 `task`，并刷新「恢复基线」（`git_commit` / `git_worktree` / `git_dirty_files`），作为下一 task 的可信起点
+6. 刷新 `STATUS.md`：更新当前 feature 的 `done/total` 计数与状态（全部完成则该 feature 标 done）；若仍有未完成任务，`phase` 保持 `IN_PROGRESS`
+
+```diff
+- - [ ] T-007: 安装依赖 ~5min
++ - [x] T-007: 安装依赖 ~5min
+```
+
+> 顺序很关键：先 `DONE` 再打 `[x]` 再清 `IDLE`。任一步后中断，N2 都能据 stage 判断下一步——`DONE` 且未打勾 → 回本节点补完；已打勾未清场 → 只需清 `IDLE`。都不会重复执行整个 task，也不会跳过任何质量门。
+
 ## 关键约束
 
-- 每完成一个 task **立即** 标 tasks.md，不批量、不延后
-- AC 回写在 N6 结束后**立即** 跑（PASS / MANUAL_REQUIRED 时）
+- 本节点**必须在 N6 之后**跑；`[x]` 早于 QA 打上会让恢复时丢失质量门
+- 每完成一个 task **立即** 落盘，不批量、不延后
 - Edit 失败则重试直到成功
 - 状态写入是 **Controller 独占**的，subagent 永不写 RUN_STATE/tasks/requirements
 - `/clear` 之前必须确认 tasks.md、requirements.md 两处标记与 RUN_STATE 清场（IDLE）都已写入

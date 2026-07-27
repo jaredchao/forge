@@ -19,4 +19,6 @@
 10. 记录**恢复基线**（写入 RUN_STATE.md 的「恢复基线」段，供 N2 校验）：
    - `git_commit`：当前 `git rev-parse --short HEAD`
    - `git_worktree`：`git status --porcelain` 为空记 `clean`，否则 `dirty`
-   - 基线是「上次主流程认定的可信现场」。**用 git 原生状态判断恢复期间是否有改动，不另算文件指纹**——specs 是 git 跟踪文件，commit 变或 worktree dirty 即已覆盖
+   - `git_dirty_files`：`git status --porcelain` 输出的**文件路径清单**（`dirty` 时必填，`clean` 时留空）
+   - 基线是「上次主流程认定的可信现场」，是一份**快照**而非「必须干净」的断言。**用 git 原生状态判断恢复期间是否有改动，不另算文件指纹**——specs 是 git 跟踪文件，commit 与 porcelain 清单的变化即已覆盖
+   - 为什么记清单而不只记 `clean|dirty`：task 实现完成后 worktree 必然 dirty，单个布尔值无法区分「本 task 自己写的代码」与「恢复期间外部插手的改动」。N2 靠比对清单差集来判断

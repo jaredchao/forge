@@ -57,13 +57,10 @@ START
 │   │   [N4: Review] ── 分级审查(Fast/Std/Full) → 🛡️ PII 出站门 → Codex(冲突仲裁)
 │   │     │
 │   │     ▼
-│   │   [N5-A: 标 tasks.md] ── 当前 task 标 [x] → 🧠 Memory 写端
+│   │   [N6: QA 与安全评估] ── 触发 forge-qa-engineer / forge-security-engineer（未触发则直落 N5）
 │   │     │
 │   │     ▼
-│   │   [N6: QA 与安全评估] ── 触发 forge-qa-engineer / forge-security-engineer
-│   │     │
-│   │     ▼
-│   │   [N5-B: 回写 AC] ── QA 返回 PASS/MANUAL 时，按 AC 回写指令更新 requirements.md（其他情况跳过）
+│   │   [N5: 落盘] ── 回写 AC → 标 [x] → 清场 IDLE → 🧠 Memory 写端
 │   │     │
 │   │     ▼
 │   │   [N7: 上下文管理] ── 任务间无需 /clear（Subagent 天然隔离）
@@ -148,18 +145,22 @@ START
 | N3 派发前 | `IMPLEMENTING` | 已派发实现 subagent |
 | N4 阶段1 | `VERIFYING` | Spec 合规审查中 |
 | N4 阶段2 | `REVIEWING` | Codex 质量审查中 |
-| N6 触发 | `QA` | QA 验证中 |
-| N5 完成 | `DONE` → 清空为 `IDLE` | 已打 `[x]`，无活动任务 |
+| N6 触发 | `QA` | QA / 安全专项验证中 |
+| N5 落盘 | `DONE` → 打 `[x]` → 清空为 `IDLE` | 审查 + QA + AC 全部完成，无活动任务 |
 | 任意节点阻塞 | `BLOCKED` | 附 reason + 精确恢复指令 |
+
+> **顺序红线**：`[x]` 必须在 N6 之后由 N5 打。`[x]` 的语义是「审查 + QA + AC 全部完成」——若在 QA 之前打勾，中断恢复时 N2 会按「`[x]` 已完成 → 跳过」直接略过该 task，QA、安全专项与 AC 回写将被静默丢弃。
 
 ### RUN_STATE.md 结构
 
 ```markdown
 # RUN_STATE — 运行态现场（单写入者：仅 Controller 可写）
 
-## 恢复基线（N1 记录，N2 恢复时校验）
+## 恢复基线（N1 记录 / N5 刷新，N2 恢复时校验）
 - git_commit: {HEAD 短哈希}
 - git_worktree: clean | dirty
+- dirty_files:                      # worktree 为 dirty 时必填，git status --porcelain 的文件清单
+  - {path/to/file}                  # 「上次主流程认定可信的改动集合」，用于区分本 task 产出与外部插手
 
 ## 活动任务
 - feature: {N}.{feature-name}
@@ -277,7 +278,7 @@ Controller（Queen）判难度选路径，**始终回 Queen 收口**，subagent 
    - 有 `--feature` → 取该 feature 中 RUN_STATE 的活动 task；无活动则取第一个未完成 task。
    - 无 `--feature` → 取 RUN_STATE 全局活动 task。
    - 找不到合法目标 → exit 非零并诊断。
-4. **跳到入口节点**执行该阶段；阶段通过后**照常沿 N4→N5→N6→N7 流程继续往后跑**（重入只决定起点，不改变后续质量门）。
+4. **跳到入口节点**执行该阶段；阶段通过后**照常沿 N4→N6→N5→N7 流程继续往后跑**（重入只决定起点，不改变后续质量门）。
 5. 写入对应 stage，落盘规则与全量模式一致（单写入者）。
 
 ### 兼容入口
