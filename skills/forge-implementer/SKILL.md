@@ -1,16 +1,17 @@
 ---
 name: forge-implementer
-description: Implementer + Spec Reviewer subagent 模板库，供 /forge:ai 在 N3/N4 节点派发 subagent 时使用
+description: Implementer / Spec Reviewer / Bugfix subagent 模板库，供 forge-run 在 N3/N4/N6 节点派发 subagent 时使用
 ---
 
 # forge-implementer — Subagent 模板库
 
-提供两个 prompt 模板，由 forge-run 的 Controller 在 N3 和 N4 节点调用。
+提供三个 prompt 模板，由 forge-run 的 Controller 在 N3、N4、N6 节点调用。
 
 ## 模板文件
 
 - `implementer-prompt.md` — N3 节点：派发执行 task 的 Subagent
 - `spec-reviewer-prompt.md` — N4 阶段 1：派发验证规格合规性的 Subagent
+- `bugfix-prompt.md` — N6 QA FAIL 后：派发修复缺陷的 Subagent（先建红色复现回路的诊断纪律，产物落 `bugfix/BUG-{id}.md`）
 
 ## 使用原则
 

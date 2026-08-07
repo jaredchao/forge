@@ -72,7 +72,7 @@ QA / 安全的深度跟随 N4 判出的档位：
 | 结果 | 后续 |
 | ---- | ---- |
 | PASS | 提取 QA 报告里的「🔁 AC 回写指令」 → 透传给 N5 落盘（回写 AC → 打 `[x]` → 清场）→ 继续 N7 |
-| FAIL | 读取失败详情 → 派发修复 task → 重新触发 QA（最多 3 轮）。AC 不回写。 |
+| FAIL | 读取失败详情 → **按 `../forge-implementer/bugfix-prompt.md` 模板派发修复 subagent**（每个可定位缺陷编 BUG-{id}，传入 QA 的症状与复现线索；修复纪律=先建红色复现回路再谈假设，诊断记录落 `docs/specs/{N}.{feature}/bugfix/BUG-{id}.md`）→ 修复后重新触发 QA（最多 3 轮）。修复回报 BLOCKED（造不出复现回路）时按 BLOCKED 行处理。AC 不回写。 |
 | BLOCKED | **先让 QA subagent 自诊断**（缺 env / 端口冲突 / 依赖缺失 / 启动命令错），尝试修复并重启服务；自诊断 2 轮无果，才升级给用户并附诊断报告。**不允许直接把"启动服务器"踢回用户。** AC 不回写。 |
 | MANUAL_REQUIRED | 输出手动测试清单（含每条不可自动化 AC 的原因）；将 PASS 部分的 AC 透传给 N5 回写为 `[x]`，MANUAL_REQUIRED 部分透传给 N5 回写为 `[ ] ⚠️ MANUAL: {原因}`；等待用户对手动 AC 的人工确认 |
 
