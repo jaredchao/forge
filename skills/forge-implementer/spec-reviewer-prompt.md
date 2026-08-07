@@ -5,7 +5,7 @@ N4 阶段 1 派发 spec compliance reviewer subagent 时使用此模板。
 **目的：** 验证实现与规格严格一致（不多也不少）。
 
 ```
-Agent 工具（general-purpose）:
+派发通用只读 subagent（宿主的隔离上下文 agent 机制）:
   description: "Review spec compliance for Task {N}"
   prompt: |
     你在验证一个实现是否符合其规格。

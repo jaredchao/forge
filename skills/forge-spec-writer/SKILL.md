@@ -1,6 +1,6 @@
 ---
 name: forge-spec-writer
-description: 将需求文档解析为结构化的 requirements.md、design.md、tasks.md，输出到项目 docs/specs/{N}.{feature-name}/ 目录，格式与 /forge:prd 一致
+description: 将需求文档解析为结构化的 requirements.md、design.md、tasks.md，输出到项目 docs/specs/{N}.{feature-name}/ 目录，格式与 forge prd 流程一致
 ---
 
 # forge-spec-writer — 需求规格生成器
@@ -28,7 +28,7 @@ description: 将需求文档解析为结构化的 requirements.md、design.md、
 
 ### 2. 读取项目上下文
 
-- 读取 `.claude/CLAUDE.md` 了解项目技术栈
+- 读取项目门面（`AGENTS.md`，无则 `.claude/CLAUDE.md`）了解项目技术栈
 - 读取 `.claude/rules/` 下所有规则文件，了解编码规范
 - 根据 `ARCH_TYPE` 扫描对应目录结构，了解现有模块划分
 - 检查 `{PROJECT_DIR}/docs/specs/` 目录下是否有已有的 feature specs（编号目录）

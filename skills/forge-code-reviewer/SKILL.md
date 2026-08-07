@@ -73,7 +73,7 @@ git diff HEAD
 
 **立即通过 Telegram 发送通知**（出站边界 → 先过 N4 的 PII 出站门：密钥/PII/内网址脱敏为占位，无法脱敏则不发、改为仅本地提示）：
 
-使用 `mcp__plugin_telegram_telegram__reply` 工具，向关联的 TG chat 发送：
+使用宿主已配置的 Telegram 通道（如 telegram MCP 工具）向关联的 TG chat 发送（环境无 Telegram 通道时不发送，问题走本地回报——派发方 prompt 里的边界条款优先于本条）：
 
 ```
 🚨 安全扫描警告 — {项目名}/{feature-name}

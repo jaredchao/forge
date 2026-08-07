@@ -21,7 +21,7 @@ description: 平台/基建工程师 Skill，执行项目初始化与工程基建
 ## 工作流程
 
 ### Step 0：识别生态（必须先做）
-- 读 `.claude/CLAUDE.md`、`.claude/rules/`（重点 `coding-style.md`、`git-workflow.md`、`security.md`）
+- 读项目门面（`AGENTS.md`，无则 `.claude/CLAUDE.md`）、`.claude/rules/`（重点 `coding-style.md`、`git-workflow.md`、`security.md`）
 - 探测语言与构建体系——看现有清单/锁文件判定：
 
   | 生态 | 探测信号 | 惯用工具 |

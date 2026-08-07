@@ -83,7 +83,7 @@ Controller 与 subagent 的分工是固定的——**Controller 已经读过的�
 
 各 `agents/forge-*-engineer.md` 已按这份契约声明各自要读什么，派发 prompt 不必重复交代。
 
-> 单写入者规则由各 agent 文件自带，无需在派发 prompt 里重述。**例外**：走 `general-purpose` 兜底时没有 agent 文件，规则由 `implementer-prompt.md` 模板承载。
+> 单写入者规则由各工种的 `dispatch-prompt.md` 自带，无需在派发 prompt 里重述。**例外**：走通用兜底时没有角色指令文件，规则由 `implementer-prompt.md` 模板承载。
 
 ## 处理 Subagent 状态
 

@@ -9,7 +9,7 @@ description: 后端工程师 Skill，执行后端/API 开发任务，自动适�
 
 ## 触发条件
 
-由 `/forge:ai` 自动调用，当 task 涉及后端、API、服务层、认证授权、异步任务、Webhook、集成第三方服务或后端测试时触发。
+由 forge-run（Controller）自动调用，当 task 涉及后端、API、服务层、认证授权、异步任务、Webhook、集成第三方服务或后端测试时触发。
 
 ## 工作流程
 

@@ -9,7 +9,7 @@ description: 文档同步 Skill，开发完成后自动更新 README、.claude/ 
 
 ## 触发条件
 
-由 `/forge:ai` 在所有 feature 开发完成后自动调用。
+由 forge-run（Controller）在所有 feature 开发完成后自动调用。
 
 ## 输入
 

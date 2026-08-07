@@ -9,7 +9,7 @@ description: QA 工程师 Skill，执行服务健康检查、端到端功能验�
 
 ## 触发条件
 
-由 `/forge:ai` 自动调用，当 task 涉及测试或全部开发完成后触发。
+由 forge-run（Controller）自动调用，当 task 涉及测试或全部开发完成后触发。
 
 ## 工作流程
 

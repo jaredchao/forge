@@ -9,7 +9,7 @@ description: 前端工程师 Skill，执行前端开发任务，自动适配项�
 
 ## 触发条件
 
-由 `/forge:ai` 自动调用，当 task 涉及前端开发时触发。
+由 forge-run（Controller）自动调用，当 task 涉及前端开发时触发。
 
 ## 工作流程
 
@@ -17,9 +17,10 @@ description: 前端工程师 Skill，执行前端开发任务，自动适配项�
 
 开发前先检查当前 task 或 design.md 中是否关联了设计稿：
 
-- **有 Figma 链接** → 调用 `mcp__figma__get_figma_data` + `mcp__figma__download_figma_images` 获取设计数据和切图
-- **有 Stitch 项目** → 调用 `mcp__stitch__get_screen` / `mcp__stitch__list_screens` 获取设计稿
+- **有 Figma 链接** → 用宿主已配置的 Figma 工具（MCP：get_figma_data / download_figma_images）获取设计数据和切图
+- **有 Stitch 项目** → 用宿主已配置的 Stitch 工具（MCP：get_screen / list_screens）获取设计稿
 - **没有设计稿** → 跳过，直接进入开发
+- **有设计稿链接但宿主未配置对应工具** → 按"没有设计稿"处理（按 design.md 实现），并在输出里写明「缺 {Figma/Stitch} 工具，未还原设计稿」
 
 **设计稿与业务的关系：**
 

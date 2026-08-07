@@ -3,7 +3,7 @@
 N3 节点派发 implementer subagent 时使用此模板。
 
 ```
-Agent 工具（general-purpose 或匹配的 forge-* skill）:
+派发通用 subagent（宿主的隔离上下文 agent 机制）:
   description: "Implement Task {N}: {task 名称}"
   prompt: |
     你在实现 Task {N}: {task 名称}

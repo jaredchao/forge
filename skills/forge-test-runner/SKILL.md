@@ -84,9 +84,9 @@ test -f playwright.config.ts && npx playwright test
 如果变更涉及 UI 组件：
 
 1. 确保开发服务器运行中（`npm run dev`）
-2. 使用 Chrome MCP 工具：
-   - `mcp__chrome-devtools__navigate_page` 打开关键页面
-   - `mcp__chrome-devtools__take_screenshot` 截图
+2. 使用浏览器驱动（宿主映射：Codex 用 browser_use/computer_use，Claude Code 用 agent-browser CLI）：
+   - 打开关键页面
+   - 截图
    - 与 `specs/{feature-name}/screenshots/` 中的基准截图对比
 3. 首次运行时保存截图作为基准
 4. 后续运行时对比差异

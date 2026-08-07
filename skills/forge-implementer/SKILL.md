@@ -5,7 +5,7 @@ description: Implementer + Spec Reviewer subagent 模板库，供 /forge:ai 在 
 
 # forge-implementer — Subagent 模板库
 
-提供两个 prompt 模板，由 `/forge:ai` 的 Controller 在 N3 和 N4 节点调用。
+提供两个 prompt 模板，由 forge-run 的 Controller 在 N3 和 N4 节点调用。
 
 ## 模板文件
 

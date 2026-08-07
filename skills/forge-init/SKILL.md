@@ -1,6 +1,6 @@
 ---
 name: forge-init
-description: Forge 项目上下文初始化（高级入口）。当用户只想初始化项目上下文（.claude/ 门面与 rules/、根目录 AGENTS.md symlink）、说「forge init」或使用宿主命令 /forge:init 时使用。日常入口是 forge-start，它会在需要时自动调用本步。
+description: Forge 项目上下文初始化（高级入口）。当用户只想初始化项目上下文（.claude/ 门面与 rules/、根目录 AGENTS.md 指针）、说「forge init」或使用宿主命令 /forge:init 时使用。日常入口是 forge-start，它会在需要时自动调用本步。
 ---
 
 # forge-init — 项目上下文初始化（高级入口）
