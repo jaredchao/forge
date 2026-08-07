@@ -1,0 +1,37 @@
+codex/prompts/forge-retro.md
+  s_fa62876860bda2::t_c771a4a2b880ee 1-6
+codex/prompts/forge-init.md
+  s_fa62876860bda2::t_bcaca1d84cf231 1-8
+codex/README.md
+  s_fa62876860bda2::t_e9b2aa5c3f5dea 43-45
+  s_fa62876860bda2::t_5ef28bf2c2bd6d 17
+  s_fa62876860bda2::t_cc67c2b3ed825c 24
+codex/prompts/forge-ai.md
+  s_fa62876860bda2::t_1363a2aadca8fe 1-8
+codex/prompts/forge-start.md
+  s_fa62876860bda2::t_3b2be3e8dbcff7 1-6
+codex/prompts/forge-status.md
+  s_fa62876860bda2::t_a7d9318d07587f 1-6
+codex/prompts/forge-prd.md
+  s_fa62876860bda2::t_c7d7f1e174cef6 1-8
+codex/HOST-ADAPTER.md
+  s_fa62876860bda2::t_97b6e82c1df5a0 1-54
+codex/prompts/forge-run.md
+  s_fa62876860bda2::t_2d13120a8a619f 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "b1522f235453ad8489f88e4a16d417011053efc2",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
