@@ -1,0 +1,30 @@
+codex/README.md
+  s_fa62876860bda2::t_c9fc9640f6c531 37
+skills/forge-start/SKILL.md
+  s_fa62876860bda2::t_743eb39a49425c 14
+skills/forge-start/init.md
+  s_fa62876860bda2::t_c56f83c6cc88a1 105-111
+  s_fa62876860bda2::t_15abd84d7df0fb 23,25
+README.zh-CN.md
+  s_fa62876860bda2::t_6fbbefac1fed38 165,167
+skills/forge-run/nodes/N8-finish.md
+  s_fa62876860bda2::t_dbeee382059ae5 10
+README.md
+  s_fa62876860bda2::t_07af5b495c8640 167,169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "7a387cb60ead6965daf9b14599cda69253878968",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
