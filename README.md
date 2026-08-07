@@ -164,9 +164,9 @@ your-project/
 │       ├── memory/             # Retrievable lessons: INDEX.md + one file per entry
 │       ├── security/           # Security reports per feature
 │       └── LESSONS.md          # Human-readable rolling summary
-├── AGENTS.md                   # Symlink to .claude/CLAUDE.md (shared facade)
+├── AGENTS.md                   # One-line pointer to .claude/CLAUDE.md (single source)
 ├── .claude/
-│   ├── CLAUDE.md               # Project context
+│   ├── CLAUDE.md               # Project context (the only copy)
 │   └── rules/                  # Coding standards
 └── src/                        # Your code
 ```

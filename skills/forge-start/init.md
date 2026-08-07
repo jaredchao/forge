@@ -20,9 +20,9 @@
 根据分析结果，生成以下结构（只创建与项目相关的文件）：
 
 ```
-AGENTS.md -> .claude/CLAUDE.md   # 项目根 symlink，供按 AGENTS.md 约定读门面的宿主使用
+AGENTS.md                        # 项目根指针文件，仅一行引用（见下），不复制内容
 .claude/
-├── CLAUDE.md                    # 项目门面，≤150 行
+├── CLAUDE.md                    # 项目门面（唯一正本），≤150 行
 ├── rules/
 │   ├── coding-style.md          # 命名/缩进/import/注释规范
 │   ├── testing.md               # 测试约定、覆盖率要求
@@ -102,7 +102,13 @@ globs: {可选，如 "src/web/**"}
 ## 重要约束
 
 - 如果 `.claude/` 已存在，先告知用户并询问是否覆盖
-- 项目根创建 `AGENTS.md` symlink 指向 `.claude/CLAUDE.md`（已存在独立的 AGENTS.md 文件则不动，如实告知）——两个宿主共用一份门面
+- **门面只写一份**：内容全部在 `.claude/CLAUDE.md`；项目根的 `AGENTS.md` 是指针文件，内容固定为一行，不复制、不另写任何内容：
+
+  ```markdown
+  项目 agent 上下文只维护一份：请读取 `.claude/CLAUDE.md`（规范在 `.claude/rules/`）。
+  ```
+
+  已存在独立的 `AGENTS.md`（非指针）则不动，如实告知用户。后续所有门面更新只改 `.claude/CLAUDE.md`，永不改写 `AGENTS.md`
 - 所有规则内容必须基于项目实际情况推断，不要生成空洞的通用规则
 - CLAUDE.md 严格控制在 150 行以内
 - 只创建与项目实际相关的 rules 文件，不要创建不适用的文件

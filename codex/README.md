@@ -34,7 +34,7 @@ Forge 采用 skill-native 结构（借鉴 [obra/superpowers](https://github.com/
 
 - **编排**：`skills/forge-run/` 内含 `SKILL.md`（入口）、`engine.md`（N1–N8 流程图）、`nodes/`（节点细则），按需加载。
 - **工种派发（role-by-prompt）**：Controller 派发 subagent 时，把对应工种 skill 目录下 `dispatch-prompt.md` 的全文作为角色指令注入——不依赖任何宿主的具名 agent 注册表。Codex 用 `spawn_agent`，Claude Code 用 Agent 工具，同一份文本两边通用。
-- **项目门面**：初始化会在项目根创建 `AGENTS.md` symlink 指向 `.claude/CLAUDE.md`，两宿主共读一份项目上下文。
+- **项目门面**：内容只维护一份在 `.claude/CLAUDE.md`；初始化会在项目根生成一行指针式 `AGENTS.md`（"请读取 `.claude/CLAUDE.md`"），两宿主共读同一正本。
 - **状态文件**：`docs/specs/` 下的 `tasks.md` / `RUN_STATE.md` / `STATUS.md` / `LESSONS.md` 与宿主无关，可在两边交替续跑同一个项目。
 
 ## 更新与卸载

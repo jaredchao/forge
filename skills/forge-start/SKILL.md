@@ -11,7 +11,7 @@ description: Forge 规格设置统一入口。当用户要把需求变成可执�
 
 ## 自动编排
 
-1. **项目上下文**：若 `{PROJECT_DIR}/.claude/` 不存在 → 先初始化（细则见本目录 `init.md`），生成项目门面（`CLAUDE.md` + 根目录 `AGENTS.md` symlink）+ `rules/`。已存在则跳过。
+1. **项目上下文**：若 `{PROJECT_DIR}/.claude/` 不存在 → 先初始化（细则见本目录 `init.md`），生成项目门面（`CLAUDE.md` 唯一正本 + 根目录 `AGENTS.md` 一行指针）+ `rules/`。已存在则跳过。
 2. **读需求**：读 `{PROJECT_DIR}/docs/prd/`。为空 → 提示用户先放入需求文档并停止。
 3. **新建 vs 变更（自动判断）**：
    - `docs/specs/` 下尚无对应 feature → **新建模式**：按本目录 `prd.md` 的「新建模式」生成 `requirements/design/tasks`。

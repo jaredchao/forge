@@ -162,9 +162,9 @@ your-project/
 │       ├── memory/             # 可检索经验：INDEX.md + 每条一文件
 │       ├── security/           # 各 feature 的安全报告
 │       └── LESSONS.md          # 人读的滚动摘要
-├── AGENTS.md                   # symlink 指向 .claude/CLAUDE.md（双宿主共用门面）
+├── AGENTS.md                   # 一行指针，指向 .claude/CLAUDE.md（只维护一份）
 ├── .claude/
-│   ├── CLAUDE.md               # 项目上下文
+│   ├── CLAUDE.md               # 项目上下文（唯一正本）
 │   └── rules/                  # 编码规范
 └── src/                        # 你的代码
 ```

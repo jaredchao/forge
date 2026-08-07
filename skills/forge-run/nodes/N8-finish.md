@@ -7,7 +7,7 @@
 调用 `forge-doc-syncer` skill 完成文档同步：
 
 - README 精炼更新（架构 + 业务 + 快速开始）
-- 项目门面（AGENTS.md / .claude/CLAUDE.md）和 rules/ 同步
+- 项目门面同步：只改 `.claude/CLAUDE.md`（唯一正本）和 rules/；根目录 `AGENTS.md` 是一行指针，永不改写
 - specs CHANGELOG 按日期生成
 - 文档一致性验证
 
