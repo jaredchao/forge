@@ -28,6 +28,7 @@
   - MCP 依赖（Figma / Playwright）：不再出现在工具白名单里，改为 agent 指令中的"未配置则跳过并回报"降级策略，需要时在 `config.toml` 的 `[mcp_servers]` 自行配置
   - model：不写死（Claude 版固定 `sonnet`），默认继承会话模型，TOML 内留有降级注释
 - **并发**：Codex 默认 `max_threads = 6`，`max_depth = 1`。Forge 的派发拓扑（Controller 一层、工种不再下派）天然满足 depth 限制；同批超过 6 个 task 时 Controller 需拆批。
+- **N4 审查与仲裁**：Claude 版经 `codex:rescue` 命令外呼 Codex 做阶段 2 审查与冲突仲裁，属于出站调用，diff 须先过 PII 脱敏门。Codex 版宿主即 Codex，改为原生派发 `forge-code-reviewer` subagent——本地互传不出站，PII 出站门只保留真正外发的场景（外部 API、Telegram、Memory 外部写入）。仲裁语义不变：不投票、Controller 按其结论收口、仲裁范围只限审查意见冲突。
 
 ## 字段名兼容性说明
 
@@ -35,8 +36,8 @@
 
 ## 移植进度
 
-- [x] `codex/agents/` —— 7 个工种 subagent TOML
+- [x] `codex/agents/` —— 7 个工种 + 1 个 N4 审查/仲裁（`forge-code-reviewer`）subagent TOML
 - [x] `install-codex.sh` + `config.snippet.toml`
 - [x] `codex/nodes` -> `commands/forge-ai-nodes` symlink
-- [ ] `codex/prompts/` —— `/forge:run`、`/forge:ai` 等命令改写（去 `${CLAUDE_PLUGIN_ROOT}`、节点路径固定为 `~/.codex/forge/commands/forge-ai-nodes/`、派发语言改为显式 spawn 措辞、swarm 批次上限 6、N4 外援仲裁由 codex 换为 `claude -p`）
+- [ ] `codex/prompts/` —— `/forge:run`、`/forge:ai` 等命令改写（去 `${CLAUDE_PLUGIN_ROOT}`、节点路径固定为 `~/.codex/forge/commands/forge-ai-nodes/`、派发语言改为显式 spawn 措辞、swarm 批次上限 6、N4 阶段 2 与仲裁由 `codex:rescue` 外呼改为 spawn `forge-code-reviewer`、PII 出站门范围相应收窄）
 - [ ] 用户项目侧 `AGENTS.md` 生成（与 CLAUDE.md 同源）
