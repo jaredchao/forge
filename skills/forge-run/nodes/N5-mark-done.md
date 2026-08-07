@@ -14,7 +14,7 @@
 
 ### 执行规则
 
-按 N6 透传的 AC 回写指令逐条 Edit `docs/specs/{N.feature-name}/requirements.md`：
+按 N6 透传的 AC 回写指令逐条 Edit `docs/specs/{N.feature-name}/requirements.md`；若指令附 `ACCEPTANCE_REPORT` 路径，在验收标准段落顶部插入（已有则更新）一行 `> 验收报告: {路径}`：
 
 | 指令分类 | 改法 |
 | ---- | ---- |

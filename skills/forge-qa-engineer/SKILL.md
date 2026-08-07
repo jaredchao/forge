@@ -20,21 +20,22 @@ description: QA 工程师 Skill，执行服务健康检查、端到端功能验�
 - **单元/组件测试**：Vitest / Jest / Mocha / pytest / Go testing / Rust cargo test
 - **E2E 手段**（按场景选，不强绑某一种）：
   - **传统 web E2E 框架**：Playwright / Cypress / Selenium / Puppeteer — 适合项目已有 E2E 套件、需要在 CI 里可重复执行
-  - **chrome-mcp**（浏览器 MCP 工具）— 适合 QA subagent 单轮直接驱动真实浏览器：导航、点击、读 DOM、抓截图、看控制台，不依赖项目预置 E2E 框架
-  - **agent-browser skill** — 适合用 AI agent 模拟用户完成多步、语义化的流程（"登录然后下单，确认订单出现在列表里"），尤其当流程包含模糊判断、跨标签页、需要看 UI 语义而非选择器时
+  - **浏览器驱动（按宿主映射）** — QA subagent 直接驱动真实浏览器：导航、点击、读 DOM、抓截图、看控制台，不依赖项目预置 E2E 框架。既适合单轮快速验证，也适合多步语义化流程（"登录然后下单，确认订单出现在列表里"）。宿主映射：
+    - **Codex 宿主** → 原生 `browser_use` / `computer_use`
+    - **Claude Code 宿主** → `agent-browser` CLI（shell 调用；`which agent-browser` 确认可用）
   - **API E2E**：curl / httpie / supertest / pytest+requests / k6 — 适合无前端项目（纯 API、CLI、后端服务），从外部以真实 HTTP/RPC 调用穿透到数据落库
   - **CLI E2E**：在干净 shell / 容器里跑真实命令，断言 stdout / stderr / 退出码 / 副作用
 - **覆盖率工具**：c8 / istanbul / coverage.py / go cover
 - 如项目未配置任何测试框架，根据技术栈推荐并安装
-- 如本 feature 有用户可达路径但项目**完全没有任何 E2E 手段** → 必须选一种并执行；优先级：项目已有 E2E 框架 > chrome-mcp / agent-browser（无需安装即可用）> 新装传统 E2E 框架。**禁止以"没装 Playwright"为理由跳过 E2E。**
+- 如本 feature 有用户可达路径但项目**完全没有任何 E2E 手段** → 必须选一种并执行；优先级：项目已有 E2E 框架 > 浏览器驱动（宿主自带，无需安装）> 新装传统 E2E 框架。**禁止以"没装 Playwright"为理由跳过 E2E。**
 
 ### 1.1 按 feature 形态选 E2E 手段（指引）
 
 | Feature 形态 | 推荐 E2E 手段 | 说明 |
 | ---- | ---- | ---- |
 | 有传统 web 前端，项目已配 Playwright/Cypress | 沿用项目框架 | 沉淀成可重复用例 |
-| 有 web 前端，项目无 E2E 框架，本轮快速验证 | chrome-mcp | QA subagent 直接驱动浏览器，1 轮跑完留截图证据 |
-| 有 web 前端，流程语义复杂（多步、判断、跨页面） | agent-browser | 让 agent 按用户故事走，断言结果而不是选择器 |
+| 有 web 前端，项目无 E2E 框架，本轮快速验证 | 浏览器驱动（宿主映射） | QA subagent 直接驱动浏览器，1 轮跑完留截图证据 |
+| 有 web 前端，流程语义复杂（多步、判断、跨页面） | 浏览器驱动（宿主映射） | 按用户故事走流程，断言结果而不是选择器 |
 | 纯 API / 后端服务 / 无 UI | API E2E（curl / httpie / 脚本） | 从外部真实调用，覆盖鉴权 + happy path + 失败路径 |
 | CLI / 库 / 脚本 | CLI E2E（干净环境执行 + 断言副作用） | 不靠单测 mock，跑真实命令看真实输出 |
 | 后台任务 / 消息消费 | 投递真实消息 + 观察消费副作用 | 用项目内 admin 工具或脚本投递 |
@@ -73,10 +74,10 @@ description: QA 工程师 Skill，执行服务健康检查、端到端功能验�
 - **数据库层**：migration 可执行（`up` 和 `down`）、查询结果正确
 - **E2E（强制，手段不限——按第 1 步选定的方式执行）**：
   - 本 feature 至少 1 条端到端 happy path，从用户入口（浏览器点击 / API 调用 / CLI 命令）穿透到数据落库再回到响应
-  - **每一条用户可感知的验收标准（AC）至少对应 1 条 E2E 执行证据**，AC ↔ 证据（test ID 或 chrome-mcp/agent-browser 的动作记录与截图）必须可映射
+  - **每一条用户可感知的验收标准（AC）至少对应 1 条 E2E 执行证据**，AC ↔ 证据（test ID 或浏览器驱动的动作记录与截图）必须可映射
   - 涉及鉴权的路径至少 1 条未登录 / 越权失败用例
   - 表单 / 写操作至少覆盖 1 条参数校验失败
-  - 选 chrome-mcp / agent-browser 时，这些"证据"以本轮 QA subagent 的导航步骤 + 关键断言 + 截图形式留存；选传统框架时，对应到提交进仓库的 spec 文件
+  - 选浏览器驱动时，这些"证据"以本轮 QA subagent 的导航步骤 + 关键断言 + 截图形式留存，截图落盘到验收产物目录（见 8.2）；选传统框架时，对应到提交进仓库的 spec 文件
 
 遵循项目已有的测试文件命名和目录约定。
 
@@ -103,7 +104,7 @@ pytest tests/e2e/                                              # 项目内的 AP
 mycli do-thing --input fixture.json   # 在干净 shell 中执行并断言输出 / 副作用
 ```
 
-如使用 **chrome-mcp** 或 **agent-browser**，直接由 QA subagent 在本轮内驱动，记录每一步动作、截图、关键断言到报告中（这些等同于 E2E 用例的证据）。
+如使用**浏览器驱动**（Codex：`browser_use`/`computer_use`；Claude：`agent-browser` CLI），直接由 QA subagent 在本轮内驱动，记录每一步动作、截图、关键断言到报告中（这些等同于 E2E 用例的证据），关键步骤截图按 8.2 的目录规范落盘。
 
 收集：通过数 / 失败数 / 覆盖率 / **E2E 通过路径数**（每条 happy path / 失败路径 / AC 映射用例都算一条）。
 
@@ -146,16 +147,62 @@ E2E 用例之外，再走一条本 feature 最关键的 happy path，从用户/�
 | AC | 描述 | 验证方式 | 证据 | 回写状态 |
 | -- | ---- | -------- | ---- | -------- |
 | AC-001 | 用户能登录 | Playwright | tests/e2e/login.spec.ts::happy-path → passed | `[x]` |
-| AC-002 | 错误密码提示 | chrome-mcp | 本轮步骤 #3-#5 + screenshots/login-wrong-pwd.png | `[x]` |
+| AC-002 | 错误密码提示 | 浏览器驱动 | 本轮步骤 #3-#5 + acceptance/screenshots/AC-002/01-wrong-pwd-toast.png | `[x]` |
 | AC-003 | API 创建订单 | API E2E (curl) | POST /api/orders → 201 + 数据库新行 id=42 | `[x]` |
 | AC-004 | CLI 导出 csv | CLI E2E | `mycli export` 退出码 0 + outputs/export.csv 非空 | `[x]` |
-| AC-005 | 复杂下单流程 | agent-browser | 任务 "登录→加购→下单→看订单列表"，agent 报告 passed + 录像 | `[x]` |
+| AC-005 | 复杂下单流程 | 浏览器驱动 | "登录→加购→下单→看订单列表" 走通 + acceptance/screenshots/AC-005/ 逐步截图 | `[x]` |
 | AC-006 | 邮件通知 | 端到端冒烟 | mailhog 后台截图 + 邮件正文片段 | `[x]` |
 | AC-007 | 第三方对账（生产凭证） | ⚠️ 不可自动化 | 原因：需真实银行账户；手动验证 checklist 见附录 | `[ ] ⚠️ MANUAL` |
 | AC-008 | 未实现/未跑通 | — | — | `[ ]` 保持未勾 |
 ```
 
 每条 AC 必须有对应证据。"⚠️ 需手动验证" 只允许用于**确实不可自动化**的场景（如真实支付、真实短信发送、生产凭证），并写明原因。
+
+### 8.2 验收产出物落盘（目录规范）
+
+有用户可达入口（web/UI/CLI 可视输出）的 feature，QA 必须把验收证据落盘为文件（这是与测试文件同类的 QA 产物，**不受状态文件禁写约束**）：
+
+```text
+docs/specs/{N}.{feature}/acceptance/
+├── report.md                        # 验收报告（唯一入口，人审友好）
+└── screenshots/
+    ├── AC-001/
+    │   ├── 01-login-page.png        # {步骤序号}-{语义说明}.png
+    │   └── 02-after-submit.png
+    ├── AC-002/
+    │   └── 01-wrong-pwd-toast.png
+    └── ...
+```
+
+`report.md` 模板：
+
+```markdown
+# 验收报告 — {N}.{feature}
+
+- 日期: {YYYY-MM-DD}
+- 验收方式: {浏览器驱动（Codex browser_use | agent-browser CLI）/ Playwright / API E2E / ...}
+- 被测版本: git {commit 短 hash} · 服务 {启动方式与端口}
+- 汇总: 通过 {N} / 不通过 {N} / 无法验证 {N} / MANUAL {N}
+
+## AC-001: {AC 原文，逐字}
+
+- 结论: 通过 | 不通过 | 无法验证 | ⚠️ MANUAL
+- 步骤: 1. {操作} 2. {操作} ...
+- 预期: {AC 期望的可观察结果}
+- 实际: {真实观察到的结果}
+- 截图:
+  ![登录页](screenshots/AC-001/01-login-page.png)
+  ![提交后](screenshots/AC-001/02-after-submit.png)
+
+## AC-002: ...
+```
+
+规则：
+
+- 截图是**证据截图**（每 AC 关键步骤 1–3 张，覆盖"操作前 → 关键操作 → 结果"），不是像素级视觉回归基线；控制分辨率，避免仓库膨胀
+- 纯 API / CLI 的 AC 不强求截图，证据用命令 + 输出片段写进 report.md 对应段落
+- 不通过的 AC 同样截图留证（错误现场比通过截图更有价值），并在 bug 清单中引用
+- report.md 与截图由 QA subagent 直接写入；`requirements.md` 的勾选仍走 8.1 的回写指令，由 Controller 落盘
 
 ### 8.1 输出 AC 回写指令（供 N5 / Controller 使用）
 
@@ -177,6 +224,8 @@ MANUAL_REQUIRED（标 [ ] ⚠️ MANUAL，附原因注释）:
 
 NOT_VERIFIED（保持 [ ]，留待后续 QA 轮次）:
   - AC-008
+
+ACCEPTANCE_REPORT: docs/specs/{N}.{feature}/acceptance/report.md   (有验收产物时必填)
 ```
 
 状态规则：
@@ -203,8 +252,8 @@ NOT_VERIFIED（保持 [ ]，留待后续 QA 轮次）:
 | 测试环境和开发环境不一致 | 检查 test 配置中的环境变量和 mock 设置 |
 | 异步测试超时 | 增加 timeout，检查是否缺少 await |
 | E2E 测试不稳定（flaky） | 用 `waitFor` 代替固定延时，重试机制 |
-| E2E "0 passed 0 failed" 或无任何端到端动作记录被当成 PASS | 立即判 FAIL，强制补一种 E2E 手段（框架用例 / chrome-mcp / agent-browser / API E2E / CLI E2E 都可） |
-| "项目没装 Playwright 所以跳过 E2E" | 不接受，至少用 chrome-mcp/agent-browser/curl 走一遍并留证据 |
+| E2E "0 passed 0 failed" 或无任何端到端动作记录被当成 PASS | 立即判 FAIL，强制补一种 E2E 手段（框架用例 / 浏览器驱动 / API E2E / CLI E2E 都可） |
+| "项目没装 Playwright 所以跳过 E2E" | 不接受，至少用浏览器驱动/curl 走一遍并留证据 |
 | AC 标了"已通过测试验证"但找不到对应 test ID | 立即判 FAIL，要求补映射 |
 | 覆盖率统计不准 | 检查 coverage 配置的 include/exclude |
 | 后端 mock 太彻底导致 E2E 没真跑后端 | 端到端冒烟（第 7 步）必须命中真实后端 |
@@ -216,7 +265,8 @@ NOT_VERIFIED（保持 [ ]，留待后续 QA 轮次）:
 
 服务健康检查：{后端 PASS/FAIL | 前端 PASS/FAIL | DB PASS/FAIL}
 单元/集成测试：{N} 通过 / {N} 失败 / 覆盖率 {N}%
-E2E：手段={Playwright|Cypress|chrome-mcp|agent-browser|API|CLI|...}，{N} 条路径通过 / {N} 条失败 （0 路径 = FAIL）
+E2E：手段={Playwright|Cypress|浏览器驱动|API|CLI|...}，{N} 条路径通过 / {N} 条失败 （0 路径 = FAIL）
+验收产物：{acceptance/report.md + {N} 张截图 | 无用户可达入口，未产出}
 端到端冒烟：{PASS/FAIL，附关键证据}
 验收标准：{N}/{total} 通过，{N} 需手动验证（每条均有证据或不可自动化说明）
 可视化回归：{PASS/FAIL/无基准已建立/无 UI 跳过}

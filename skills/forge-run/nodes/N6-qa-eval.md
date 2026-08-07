@@ -50,7 +50,7 @@ QA / 安全的深度跟随 N4 判出的档位：
 
 触发后，Controller 先把 RUN_STATE `stage` 置为 `QA`（中断后 N2 可从此处续跑，直接重新触发 QA），再派发 QA subagent（角色指令 = `../forge-qa-engineer/dispatch-prompt.md` 全文）：
 
-1. 注入上下文：当前 feature 的 prd.md / design.md / tasks.md 路径、触发原因、服务启动命令、健康检查端点、所需环境变量
+1. 注入上下文：当前 feature 的 prd.md / design.md / tasks.md 路径、触发原因、服务启动命令、健康检查端点、所需环境变量、验收产物目录（`docs/specs/{N}.{feature}/acceptance/`，QA 直接写入 report.md 与截图——这是测试产物，不算状态文件）
 2. Subagent 严格按 `forge-qa-engineer` 工作流执行：**先服务健康检查 → 再补测试 → 再跑测试 → 再 E2E + 端到端冒烟 → 再 AC 映射核验**
 3. 返回 `QA_RESULT: PASS | FAIL | BLOCKED | MANUAL_REQUIRED`
 
