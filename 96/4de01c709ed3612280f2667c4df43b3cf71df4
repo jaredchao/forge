@@ -1,0 +1,24 @@
+skills/forge-doc-syncer/SKILL.md
+  s_fa62876860bda2::t_d1b6169d6efa96 52,54,56-59,61,63,65,67-74
+  s_fa62876860bda2::t_cc30ea025f72e0 3,8
+  s_fa62876860bda2::t_d993b52841576c 97-101,104
+  s_fa62876860bda2::t_df84236aca3e48 108,110-113,122-123
+skills/forge-run/nodes/N8-finish.md
+  s_fa62876860bda2::t_506a03bf5839fb 10-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "964de01c709ed3612280f2667c4df43b3cf71df4",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
