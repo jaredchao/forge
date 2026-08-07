@@ -27,6 +27,8 @@ Forge 采用 skill-native 结构（借鉴 [obra/superpowers](https://github.com/
 | 「继续 forge 开发」「forge run」 | `forge-run` | 从 RUN_STATE 续跑，N1–N8 自动开发 |
 | 「forge 进度」「forge status」 | `forge-status` | 只读进度汇报 |
 | 「forge 复盘」「forge retro」 | `forge-retro` | 迭代复盘，沉淀 LESSONS |
+| 「forge init」（高级） | `forge-init` | 只初始化项目上下文（forge-start 会自动做，一般不用单独跑） |
+| 「forge prd」（高级） | `forge-prd` | 直接从需求文档生成规格三件套（forge-start 会自动做） |
 
 ## 工作机制
 
