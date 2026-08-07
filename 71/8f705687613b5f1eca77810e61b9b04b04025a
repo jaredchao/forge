@@ -1,0 +1,26 @@
+skills/forge-run/nodes/N2-enter-feature.md
+  s_fa62876860bda2::t_787b8d1c97b5ce 68,72,76
+  s_fa62876860bda2::t_c8a5ecbcb21d3e 77
+skills/forge-run/nodes/N3-execute-task.md
+  s_fa62876860bda2::t_dd72406131c1b4 51
+  s_fa62876860bda2::t_4e3068df69baa0 50
+skills/forge-start/prd.md
+  s_fa62876860bda2::t_b6daf4eed0c4da 232-235,239-240,245,247,254,256-260,262-263
+  s_fa62876860bda2::t_046230993c7882 211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "718f705687613b5f1eca77810e61b9b04b04025a",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
