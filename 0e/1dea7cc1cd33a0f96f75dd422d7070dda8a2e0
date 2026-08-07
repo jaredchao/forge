@@ -1,0 +1,39 @@
+codex/config.snippet.toml
+  s_fa62876860bda2::t_7d6bc2290aa515 1-16
+codex/agents/forge-platform-engineer.toml
+  s_fa62876860bda2::t_8f57d8537ede3d 1-39
+install-codex.sh
+  s_fa62876860bda2::t_3fc159a4580aaf 1-43
+codex/agents/forge-backend-engineer.toml
+  s_fa62876860bda2::t_fb23f5bb0e2512 1-39
+codex/agents/forge-database-engineer.toml
+  s_fa62876860bda2::t_39e900a3943beb 1-39
+codex/agents/forge-qa-engineer.toml
+  s_fa62876860bda2::t_d6667d878b8cd8 1-41
+codex/agents/forge-security-engineer.toml
+  s_fa62876860bda2::t_033704dd1668db 1-76
+codex/README.md
+  s_fa62876860bda2::t_04934a59730e29 1-42
+codex/agents/forge-contract-engineer.toml
+  s_fa62876860bda2::t_efa32525e8f53f 1-39
+codex/agents/forge-frontend-engineer.toml
+  s_fa62876860bda2::t_b46513eb645654 1-44
+codex/nodes
+  s_fa62876860bda2::t_8b58f9b8b50638 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "0e1dea7cc1cd33a0f96f75dd422d7070dda8a2e0",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
