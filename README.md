@@ -14,12 +14,9 @@ A Claude Code plugin that transforms Product Requirement Documents (PRDs) into p
 
 ## Installation
 
-### Prerequisites
+Forge is skill-native: all capabilities live in standard `SKILL.md` files, so it works in any agent host with native skill discovery. Claude Code and Codex are supported out of the box.
 
-- [Claude Code](https://claude.ai/code) CLI or Desktop App
-- Git repository for your project
-
-### Install Plugin
+### Claude Code
 
 ```bash
 # Clone this repository
@@ -28,6 +25,15 @@ git clone https://github.com/jaredchao/forge.git ~/.claude/plugins/forge
 # Or install via Claude Code (when published)
 claude plugin install forge
 ```
+
+### Codex
+
+```bash
+git clone https://github.com/jaredchao/forge.git
+cd forge && ./install-codex.sh   # one symlink into ~/.agents/skills/, then restart Codex
+```
+
+See `codex/README.md` for details. In Codex there are no slash commands — trigger skills with natural language ("forge start", "forge run", ...).
 
 ## Quick Start
 
@@ -136,7 +142,7 @@ Auxiliary skills (invoked on demand, not dispatched per task):
 - **forge-test-runner**: Auto-generate and run unit/E2E tests + visual regression
 - **forge-security**: METATRON-based penetration testing of deployment targets
 
-Each engineering discipline (platform/frontend/backend/database/contract/qa/security) is also exposed as a **subagent** (`agents/forge-*-engineer`) with its own tool sandbox and `model: sonnet`. N2 dispatches them per-discipline for parallel work with natural context isolation; each subagent loads its skill as the single source of truth. Subagents are read-only on state files — only the controller writes specs/state (single-writer rule).
+Each engineering discipline (platform/frontend/backend/database/contract/qa/security) also carries a **dispatch prompt** (`skills/forge-*/dispatch-prompt.md`): when the controller dispatches a subagent, that file is injected verbatim as the subagent's role instructions (role-by-prompt — no host agent registry needed; works with Claude Code's Agent tool and Codex's spawn_agent alike). Each subagent loads its skill as the single source of truth. Subagents are read-only on state files — only the controller writes specs/state (single-writer rule).
 
 ## Architecture
 
@@ -158,6 +164,7 @@ your-project/
 │       ├── memory/             # Retrievable lessons: INDEX.md + one file per entry
 │       ├── security/           # Security reports per feature
 │       └── LESSONS.md          # Human-readable rolling summary
+├── AGENTS.md                   # Symlink to .claude/CLAUDE.md (shared facade)
 ├── .claude/
 │   ├── CLAUDE.md               # Project context
 │   └── rules/                  # Coding standards
@@ -170,14 +177,14 @@ Review depth scales with **risk × size**. The router picks a tier when it dispa
 
 | Tier | When | Stages |
 | ---- | ---- | ------ |
-| **Fast** | Low risk, ≤2 files, no cross-module reach | Codex only (it also cross-checks the task spec) |
-| **Standard** | Cross-file / cross-module / contract change | **Spec Compliance** → **Codex Quality** |
+| **Fast** | Low risk, ≤2 files, no cross-module reach | Independent Reviewer only (it also cross-checks the task spec) |
+| **Standard** | Cross-file / cross-module / contract change | **Spec Compliance** → **Reviewer Quality** |
 | **Full** | Auth, payments, contracts, public surface, sensitive data | Both stages + mandatory QA and security gates |
 
 1. **Spec Compliance Review**: Verifies implementation matches requirements exactly — nothing more, nothing less
-2. **Codex Quality Review**: Checks code quality, logic defects, security (OWASP Top 10)
+2. **Reviewer Quality Review**: An independent reviewer subagent (`forge-code-reviewer` role) checks code quality, logic defects, security (OWASP Top 10)
 
-Two invariants hold at every tier: **at least one correctness review always runs**, and **high-risk changes can never be downgraded**. Failed reviews trigger automatic fixes before proceeding. When reviewers disagree, Codex arbitrates that specific conflict — it does not become the sole gatekeeper for spec, QA, or security.
+Two invariants hold at every tier: **at least one correctness review always runs**, and **high-risk changes can never be downgraded**. Failed reviews trigger automatic fixes before proceeding. When reviewers disagree, the independent Reviewer arbitrates that specific conflict — it does not become the sole gatekeeper for spec, QA, or security.
 
 ### Checkpoint & Recovery (`RUN_STATE.md`)
 

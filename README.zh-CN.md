@@ -14,12 +14,9 @@
 
 ## 安装
 
-### 前置要求
+Forge 是 skill-native 结构：全部能力都在标准 `SKILL.md` 体系里，任何支持原生 skill 发现的宿主都能用。Claude Code 与 Codex 开箱即用。
 
-- [Claude Code](https://claude.ai/code) CLI 或桌面应用
-- 项目的 Git 仓库
-
-### 安装插件
+### Claude Code
 
 ```bash
 # 克隆此仓库
@@ -28,6 +25,15 @@ git clone https://github.com/jaredchao/forge.git ~/.claude/plugins/forge
 # 或通过 Claude Code 安装（发布后）
 claude plugin install forge
 ```
+
+### Codex
+
+```bash
+git clone https://github.com/jaredchao/forge.git
+cd forge && ./install-codex.sh   # 一个 symlink 到 ~/.agents/skills/，重启 Codex 生效
+```
+
+详见 `codex/README.md`。Codex 中没有斜杠命令，用自然语言触发（「forge start」「forge run」等）。
 
 ## 快速开始
 
@@ -73,7 +79,7 @@ cd your-project
     ↓
 每个 task（深度随风险 × 体量浮动）：
   1. 派发匹配的工种 subagent（平台/后端/…）
-  2. 审查 —— Fast：仅 Codex · Standard/Full：Spec + Codex
+  2. 审查 —— Fast：仅独立 Reviewer · Standard/Full：Spec + Reviewer
   3. QA + 安全门（条件化：E2E 仅针对用户可达入口）
   4. 回写 AC → 标记完成 → 沉淀经验（RUN_STATE / STATUS / tasks）
     ↓
@@ -134,7 +140,7 @@ Forge 对外只有 **3 个入口**，其余由 Controller 内部编排。
 - **forge-test-runner**：自动生成并运行单测 / E2E + 视觉回归
 - **forge-security**：基于 METATRON 的部署目标渗透测试
 
-各工程工种（平台/前端/后端/数据库/合约/QA/安全）同时以 **subagent** 形式暴露（`agents/forge-*-engineer`），各带工具沙箱与 `model: sonnet`。N2 按工种派发以获得天然的上下文隔离，每个 subagent 加载同名 skill 作为唯一行为准则来源。subagent 对状态文件只读——只有 Controller 写 specs/状态（单写入者规则）。
+各工程工种（平台/前端/后端/数据库/合约/QA/安全）各自带有**派发角色指令**（`skills/forge-*/dispatch-prompt.md`）：Controller 派发 subagent 时把该文件全文注入为角色指令（role-by-prompt——不依赖宿主的具名 agent 注册表，Claude Code 的 Agent 工具与 Codex 的 spawn_agent 通用）。每个 subagent 加载同名 skill 作为唯一行为准则来源。subagent 对状态文件只读——只有 Controller 写 specs/状态（单写入者规则）。
 
 ## 架构
 
@@ -156,6 +162,7 @@ your-project/
 │       ├── memory/             # 可检索经验：INDEX.md + 每条一文件
 │       ├── security/           # 各 feature 的安全报告
 │       └── LESSONS.md          # 人读的滚动摘要
+├── AGENTS.md                   # symlink 指向 .claude/CLAUDE.md（双宿主共用门面）
 ├── .claude/
 │   ├── CLAUDE.md               # 项目上下文
 │   └── rules/                  # 编码规范
@@ -168,14 +175,14 @@ your-project/
 
 | 档位 | 条件 | 阶段 |
 | ---- | ---- | ---- |
-| **Fast** | 低风险、≤2 文件、不跨模块 | 仅 Codex（同时顺带核对 task 规格） |
-| **Standard** | 跨文件 / 跨模块 / 契约变更 | **Spec 合规** → **Codex 质量** |
+| **Fast** | 低风险、≤2 文件、不跨模块 | 仅独立 Reviewer（同时顺带核对 task 规格） |
+| **Standard** | 跨文件 / 跨模块 / 契约变更 | **Spec 合规** → **Reviewer 质量** |
 | **Full** | 认证、支付、合约、对外接口、敏感数据 | 两段 + 强制 QA 与安全门 |
 
 1. **Spec 合规审查**：验证实现与规格严格一致——不多也不少
-2. **Codex 质量审查**：代码质量、逻辑缺陷、安全问题（OWASP Top 10）
+2. **Reviewer 质量审查**：独立审查 subagent（`forge-code-reviewer` 角色）核查代码质量、逻辑缺陷、安全问题（OWASP Top 10）
 
-两条不变量在任何档位都成立：**至少一道正确性审查不可为零**，**高风险变更永不降级**。审查未过会自动触发修复。reviewer 意见冲突时由 Codex 仲裁该次冲突——但它不因此成为 Spec / QA / 安全的唯一放行权。
+两条不变量在任何档位都成立：**至少一道正确性审查不可为零**，**高风险变更永不降级**。审查未过会自动触发修复。reviewer 意见冲突时由独立 Reviewer 仲裁该次冲突——但它不因此成为 Spec / QA / 安全的唯一放行权。
 
 ### 断点恢复（`RUN_STATE.md`）
 
@@ -202,7 +209,7 @@ Controller 不用固定的派发策略，而是对 feature（粗判）和每个 
 
 ### 出站脱敏门
 
-任何内容离开本机之前——调 Codex 审查、外部 API、Telegram 通知、写入 `memory/`——Forge 会扫描硬编码密钥、客户真实 PII、内网地址并替换为占位符。无法安全脱敏时暂停而不是发出去。本地 subagent 之间互传不拦截。
+任何内容离开本机之前——外部 API、Telegram 通知、Memory 对外写入——Forge 会扫描硬编码密钥、客户真实 PII、内网地址并替换为占位符。无法安全脱敏时暂停而不是发出去。本地 subagent 之间互传（含 Reviewer 派发）不拦截。
 
 ## 配置
 

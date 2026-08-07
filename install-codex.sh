@@ -1,43 +1,39 @@
 #!/usr/bin/env bash
-# 把 Forge 的 Codex 适配层以 symlink 方式装进 ~/.codex/。
-# 单一事实来源留在本仓库，git pull 即完成更新；重复执行安全（幂等）。
+# 把 Forge 接入 Codex：单一 symlink 到 Codex 的原生 skill 发现根。
+# 幂等，可重复执行；并清理旧版适配层（agents TOML / prompts shim / skills 逐个链接）遗留的链接。
 set -euo pipefail
 
 FORGE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
+AGENTS_SKILLS="${AGENTS_SKILLS:-$HOME/.agents/skills}"
 
-echo "Forge root : $FORGE_ROOT"
-echo "Codex home : $CODEX_HOME"
+echo "Forge root  : $FORGE_ROOT"
+echo "Skills root : $AGENTS_SKILLS"
 echo
 
-mkdir -p "$CODEX_HOME/agents" "$CODEX_HOME/skills" "$CODEX_HOME/prompts"
-
-# 仓库自身挂到 ~/.codex/forge，prompts 与节点文件按此固定路径引用
-ln -sfn "$FORGE_ROOT" "$CODEX_HOME/forge"
-echo "linked  $CODEX_HOME/forge -> $FORGE_ROOT"
-
-for f in "$FORGE_ROOT"/codex/agents/*.toml; do
-  ln -sfn "$f" "$CODEX_HOME/agents/$(basename "$f")"
-  echo "linked  agents/$(basename "$f")"
+# 清理旧版安装（指向本仓库的链接才删，不碰其他内容）
+cleanup() {
+  local link="$1"
+  if [ -L "$link" ] && [[ "$(readlink "$link")" == "$FORGE_ROOT"* ]]; then
+    rm "$link"
+    echo "removed old link  $link"
+  fi
+}
+for f in "$CODEX_HOME"/agents/forge-*.toml "$CODEX_HOME"/prompts/forge-*.md "$CODEX_HOME"/skills/forge-*; do
+  [ -e "$f" ] || [ -L "$f" ] || continue
+  cleanup "$f"
 done
+cleanup "$CODEX_HOME/forge"
 
-for d in "$FORGE_ROOT"/skills/*/; do
-  name="$(basename "$d")"
-  ln -sfn "${d%/}" "$CODEX_HOME/skills/$name"
-  echo "linked  skills/$name"
-done
-
-if compgen -G "$FORGE_ROOT/codex/prompts/*.md" > /dev/null; then
-  for f in "$FORGE_ROOT"/codex/prompts/*.md; do
-    ln -sfn "$f" "$CODEX_HOME/prompts/$(basename "$f")"
-    echo "linked  prompts/$(basename "$f")"
-  done
-else
-  echo "skip    prompts（尚未提供，见 codex/README.md 的移植进度）"
-fi
+# 新版：一个 symlink，Codex 启动时原生扫描 ~/.agents/skills/ 发现全部 forge skill
+mkdir -p "$AGENTS_SKILLS"
+ln -sfn "$FORGE_ROOT/skills" "$AGENTS_SKILLS/forge"
+echo "linked  $AGENTS_SKILLS/forge -> $FORGE_ROOT/skills"
 
 echo
-echo "完成。剩余手动步骤："
-echo "  1. 把 codex/config.snippet.toml 的 [agents] 配置合入 $CODEX_HOME/config.toml"
-echo "  2. 如需 Figma/Playwright 能力，在 config.toml 配置对应 [mcp_servers]"
-echo "  3. 用 'codex' 启动后确认 agents 与 skills 已被识别"
+echo "完成。说明："
+echo "  - 重启 Codex 后生效（启动时扫描 skill 目录）"
+echo "  - subagent 并行需要 multi_agent 功能：codex features list 确认为 true，"
+echo "    未开启则 codex features enable multi_agent"
+echo "  - 更新：cd $FORGE_ROOT && git pull 即可，无需重装"
+echo "  - 卸载：rm $AGENTS_SKILLS/forge"

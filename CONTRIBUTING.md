@@ -80,17 +80,20 @@ Then create a Pull Request on GitHub with:
 
 ```
 forge/
-├── commands/              # Command definitions
-│   ├── prd.md
-│   ├── ai.md
-│   └── forge-ai-nodes/   # Workflow nodes
-├── skills/               # Specialized agents
-│   ├── forge-implementer/
-│   ├── forge-frontend-engineer/
-│   └── forge-qa-engineer/
-├── .claude-plugin/       # Plugin metadata
+├── skills/                       # Everything lives here (host-neutral SKILL.md standard)
+│   ├── forge-run/                # Orchestrator: SKILL.md + engine.md + nodes/ (N1-N8)
+│   ├── forge-start/              # Spec entry: SKILL.md + prd.md + init.md
+│   ├── forge-status/             # Read-only progress
+│   ├── forge-retro/              # Retrospective
+│   ├── forge-backend-engineer/   # Discipline skills: SKILL.md + dispatch-prompt.md
+│   ├── forge-frontend-engineer/  #   (dispatch-prompt.md = subagent role instructions)
+│   └── ...
+├── commands/              # Claude Code thin shims (/forge:run etc. -> skills)
+├── codex/                 # Codex usage notes (install = one symlink)
+├── install-codex.sh
+├── .claude-plugin/        # Claude plugin metadata
 │   └── plugin.json
-└── docs/                 # Documentation
+└── docs/                  # Documentation
 ```
 
 ### Command Files
