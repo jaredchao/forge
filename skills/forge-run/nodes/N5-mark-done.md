@@ -78,6 +78,8 @@
 
 **自学习闭环的「写」端，对应 N2 的「读」端。** 如有值得记录的内容（踩坑、难点、架构决策、可复用封装、环境特殊处理），由 Controller 写入结构化 Memory，**供未来 feature 在 N2 检索注入**。
 
+subagent 回报中提议的**新术语 / 新决策（CONTEXT.md、ADR 候选）**也在此时落 Memory（条目标注 `建议: CONTEXT` 或 `建议: ADR`）——N7 会清上下文，不落盘就会丢；N8 的 doc-syncer 从 Memory/LESSONS 收集这些提议汇入「门面漂移建议」段，采纳仍由人决定。
+
 **位置**：`{PROJECT_DIR}/docs/specs/memory/{kebab-slug}.md`，每条经验一个文件。
 **索引**：写完在 `{PROJECT_DIR}/docs/specs/memory/INDEX.md` 追加一行：
 `- [{标题}]({slug}.md) — {一句话钩子} | type:{类型} | tags:{tag1,tag2}`（N2 检索先扫这个索引）。

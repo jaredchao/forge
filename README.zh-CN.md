@@ -163,6 +163,8 @@ your-project/
 │       ├── security/           # 各 feature 的安全报告
 │       └── LESSONS.md          # 人读的滚动摘要
 ├── AGENTS.md                   # 一行指针，指向 .claude/CLAUDE.md（只维护一份）
+├── CONTEXT.md                  # 领域术语表（规范名 + _Avoid_ 禁用词）
+├── docs/adr/                   # 架构决策档案（每条 1-3 句）
 ├── .claude/
 │   ├── CLAUDE.md               # 项目上下文（唯一正本）
 │   └── rules/                  # 编码规范

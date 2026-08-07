@@ -165,6 +165,8 @@ your-project/
 │       ├── security/           # Security reports per feature
 │       └── LESSONS.md          # Human-readable rolling summary
 ├── AGENTS.md                   # One-line pointer to .claude/CLAUDE.md (single source)
+├── CONTEXT.md                  # Domain glossary (canonical terms + _Avoid_ lists)
+├── docs/adr/                   # Architecture decision records (1-3 sentences each)
 ├── .claude/
 │   ├── CLAUDE.md               # Project context (the only copy)
 │   └── rules/                  # Coding standards

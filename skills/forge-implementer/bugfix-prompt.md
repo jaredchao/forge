@@ -60,7 +60,8 @@ N6 返回 `QA_RESULT: FAIL` 后，Controller 派发修复 subagent 时使用此�
     - 把诊断记录写入 `{PROJECT_DIR}/docs/specs/{N}.{feature}/bugfix/BUG-{id}.md`
       （模板见下），这是 QA 类产物，你可直接写入
     - post-mortem 一句话：**什么能预防这个 bug**（测试接缝缺失 / 契约不清 /
-      环境差异……）——写入回报，由 Controller 决定是否沉淀进 LESSONS/Memory
+      环境差异……）——写入回报，由 Controller 决定是否沉淀进 LESSONS/Memory；
+      若根因是"违背了某个未记录的决策"且该决策命中 ADR 三条件，在回报里附 ADR 建议草稿
 
     ## 边界（单写入者纪律）
 

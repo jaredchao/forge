@@ -12,10 +12,11 @@
 
 派发 prompt 已包含 task 完整文本、feature 场景、design 摘要、Memory/LESSONS 命中经验与代码项目路径——**这些不要再去读一遍**。
 
-你自己需要加载的只有两类：
+你自己需要加载的只有三类：
 
 1. 代码项目根的 `AGENTS.md`（无则读 `.claude/CLAUDE.md`）与 `.claude/rules/`（重点 `smart-contract.md`、`security.md`、`coding-style.md`）
-2. 现有合约、部署脚本与测试，了解组织方式与命名约定
+2. 项目根 `CONTEXT.md` 术语表与 `docs/adr/` 相关决策（如存在）——命名用术语表词汇、避开 `_Avoid_` 词，不违背 ADR；需要新术语/新决策时写进回报提议，不直写这两处
+3. 现有合约、部署脚本与测试，了解组织方式与命名约定
 
 派发 prompt 缺了上面第一段本该给的内容时，再去 specs 目录补读。资金流向与权限模型相关的细节，宁可多读一遍规格也不要靠推断。
 

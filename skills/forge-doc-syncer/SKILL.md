@@ -57,6 +57,8 @@ description: 文档同步 Skill，开发完成后更新 README 与 specs CHANGEL
 - 新增了常用命令 / 换了工具链 → 「常用命令」「技术栈」是否已失真
 - 出现了新模块（API 层 / 数据库层 / 合约）但无对应 rules → 是否值得新增 rule
 - 已有 rules 的 globs 与实际目录不匹配 → 哪条过时
+- 本轮 subagent 回报中提议的**新术语**未入根目录 `CONTEXT.md` → 建议词条（含定义与 `_Avoid_` 候选）
+- 本轮出现的**命中三条件的决策**（难逆转 + 无上下文会惊讶 + 真实取舍）未立 ADR → 建议 `docs/adr/` 条目（1-3 句草稿）
 
 每条命中生成一行建议：`{门面文件}: {失真点} → 建议 {具体改法}`。建议汇总写入第 5 步 CHANGELOG 的「门面漂移建议」段，**采纳与否由人决定**（人工修改，或显式重跑 forge-init）。
 
@@ -66,7 +68,7 @@ description: 文档同步 Skill，开发完成后更新 README 与 specs CHANGEL
 
 | 信息性质 | 判据 | 归宿 | 谁写 |
 | --- | --- | --- | --- |
-| 约束（怎么干活） | 写错影响以后所有工作 | CLAUDE.md / rules/ | 人（本 skill 只给建议） |
+| 约束（怎么干活） | 写错影响以后所有工作 | CLAUDE.md / rules/ / CONTEXT.md / docs/adr/ | 人拍板（forge-start 有人在环可写；本 skill 只给建议） |
 | 意图（要干什么） | 随需求演进、有版本 | requirements / design / tasks | forge-start 流程 |
 | 事实（干了什么） | 只增不改的流水 | README / CHANGELOG / acceptance / bugfix / security | 流程自动写 |
 | 经验（学到什么） | 可检索、反哺后续 | LESSONS / memory | Controller 收口写 |

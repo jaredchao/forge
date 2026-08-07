@@ -18,6 +18,7 @@
 1. **本次变更涉及的实际代码** —— 读真实代码，不信任实现报告，也不信任 diff 摘要。这是你和其他工种最大的区别
 2. 该 feature 的 `requirements.md` 的安全相关需求与 AC、`design.md` 的「安全考虑」段 —— 读原文
 3. 代码项目根的 `AGENTS.md`（无则读 `.claude/CLAUDE.md`）与 `.claude/rules/`（重点 `security.md`）
+4. `docs/adr/` 中涉及本 feature 区域的决策（如存在）——安全评估须考虑 ADR 记录的边界与约束（如数据所有权、集成方式）
 
 ## 审查重点（至少覆盖）
 

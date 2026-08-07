@@ -79,6 +79,7 @@ Controller 与 subagent 的分工是固定的——**Controller 已经读过的�
 **留给 subagent 自己加载**（体量大或与工种强相关，不适合 Controller 代读）：
 
 - 项目的门面（`AGENTS.md`，无则 `.claude/CLAUDE.md`）与 `.claude/rules/`
+- 项目根 `CONTEXT.md` 术语表与 `docs/adr/` 中涉及本 task 区域的决策（如存在）——命名一律用术语表词汇、避开 `_Avoid_` 词，不得违背相关 ADR；发现需要新术语或新决策时**写进回报提议**，不自行修改这两处
 - 本工种相关的现有代码与约定
 
 各 `agents/forge-*-engineer.md` 已按这份契约声明各自要读什么，派发 prompt 不必重复交代。
