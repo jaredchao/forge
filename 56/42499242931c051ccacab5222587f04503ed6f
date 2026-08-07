@@ -1,0 +1,39 @@
+skills/forge-run/nodes/N5-mark-done.md
+  s_fa62876860bda2::t_7218a6c1d31ea2 17
+skills/forge-qa-engineer/SKILL.md
+  s_fa62876860bda2::t_e8a41161321009 23-25
+  s_fa62876860bda2::t_bc5c070d8872f4 227-228
+  s_fa62876860bda2::t_71c9a78a189bab 256
+  s_fa62876860bda2::t_3c155698c18eb4 161-206
+  s_fa62876860bda2::t_1683fb2a30a2fb 37-38
+  s_fa62876860bda2::t_825fef0848eeff 80
+  s_fa62876860bda2::t_e59cfac57ab5a9 150
+  s_fa62876860bda2::t_efc821d9f6a510 153
+  s_fa62876860bda2::t_399259bb739825 255
+  s_fa62876860bda2::t_f095f111d43fae 77
+  s_fa62876860bda2::t_0862c234d4a901 107
+  s_fa62876860bda2::t_84dcfe0d03dd29 268-269
+  s_fa62876860bda2::t_a5a6bfa008b9bf 30
+skills/forge-qa-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_c40c2ea9f985ba 23
+  s_fa62876860bda2::t_cca47fff672cf1 26
+  s_fa62876860bda2::t_c3804a6575728f 31
+skills/forge-run/nodes/N6-qa-eval.md
+  s_fa62876860bda2::t_91802ee90f3d1f 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "5642499242931c051ccacab5222587f04503ed6f",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
