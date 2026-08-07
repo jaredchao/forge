@@ -1,0 +1,23 @@
+skills/forge-implementer/SKILL.md
+  s_fa62876860bda2::t_239b9fd35f21c6 3,8,14
+skills/forge-implementer/bugfix-prompt.md
+  s_fa62876860bda2::t_019db21bcccbcc 1-108
+skills/forge-run/nodes/N6-qa-eval.md
+  s_fa62876860bda2::t_6d26ba2e9b9263 75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "4dbbab3ab83d9fd030ecc5982fd66cbcb02f81f2",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
