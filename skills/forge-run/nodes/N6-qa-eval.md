@@ -48,7 +48,7 @@ QA / 安全的深度跟随 N4 判出的档位：
 
 ## 执行方式
 
-触发后，Controller 先把 RUN_STATE `stage` 置为 `QA`（中断后 N2 可从此处续跑，直接重新触发 QA），再以 subagent 方式派发 `forge-qa-engineer`：
+触发后，Controller 先把 RUN_STATE `stage` 置为 `QA`（中断后 N2 可从此处续跑，直接重新触发 QA），再派发 QA subagent（角色指令 = `../forge-qa-engineer/dispatch-prompt.md` 全文）：
 
 1. 注入上下文：当前 feature 的 prd.md / design.md / tasks.md 路径、触发原因、服务启动命令、健康检查端点、所需环境变量
 2. Subagent 严格按 `forge-qa-engineer` 工作流执行：**先服务健康检查 → 再补测试 → 再跑测试 → 再 E2E + 端到端冒烟 → 再 AC 映射核验**
@@ -84,7 +84,7 @@ Controller 从 QA 报告里提取「🔁 AC 回写指令」段，原样转发给
 
 ## 安全专项（forge-security-engineer）
 
-安全是与 QA 并列的一等关卡，不混在 Codex 的顺带检查里。命中下列**高风险**变更时，Controller 额外派发 `forge-security-engineer` subagent：
+安全是与 QA 并列的一等关卡，不混在 Reviewer 的顺带检查里。命中下列**高风险**变更时，Controller 额外派发安全 subagent（角色指令 = `../forge-security/dispatch-prompt.md` 全文）：
 
 ### 必须触发
 

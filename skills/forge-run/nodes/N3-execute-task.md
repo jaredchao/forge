@@ -7,29 +7,31 @@
    Feature {F}/{总F} | 任务 {N}/{总数}
 ```
 
-## 工种匹配 → 具名 subagent
+## 工种匹配 → 工种 subagent
 
-根据任务涉及的工种，优先派发对应的**具名 subagent**（`subagent_type`，自带工具沙箱与 `model: sonnet`）：
+根据任务涉及的工种，优先派发对应的**工种 subagent**——派发 prompt 以该工种的角色指令文件开头：
 
-| 工种 | subagent_type | 内部加载的 skill |
-| ---- | ------------- | ---------------- |
-| 平台/基建 | `forge-platform-engineer` | `forge-platform-engineer` |
-| 前端 | `forge-frontend-engineer` | `forge-frontend-engineer` |
-| 后端/API | `forge-backend-engineer` | `forge-backend-engineer` |
-| 数据库 | `forge-database-engineer` | `forge-database-engineer` |
-| 合约 | `forge-contract-engineer` | `forge-contract-engineer` |
-| QA/测试 | `forge-qa-engineer`（通常由 N6 触发） | `forge-qa-engineer` |
-| 无匹配工种 | `forge-implementer`（通用兜底，见下方说明） | — |
+| 工种 | 角色指令（dispatch prompt） |
+| ---- | --------------------------- |
+| 平台/基建 | `../forge-platform-engineer/dispatch-prompt.md` |
+| 前端 | `../forge-frontend-engineer/dispatch-prompt.md` |
+| 后端/API | `../forge-backend-engineer/dispatch-prompt.md` |
+| 数据库 | `../forge-database-engineer/dispatch-prompt.md` |
+| 合约 | `../forge-contract-engineer/dispatch-prompt.md` |
+| QA/测试 | `../forge-qa-engineer/dispatch-prompt.md`（通常由 N6 触发） |
+| 无匹配工种 | `forge-implementer`（通用兜底，见下方说明） |
 
-**平台/基建工种覆盖（语言无关）**：项目初始化、多模块/workspace 搭建、依赖与构建系统配置、lint/format 工具、Docker、CI/CD、env 脚手架、发布工具——无论 Node、Java、Python、Go、Rust、.NET 等。**这类「脚手架/初始化」任务一律派 `forge-platform-engineer`（它会先探测语言生态再用对应工具链），不再落 implementer 兜底。**
+路径相对于 `skills/forge-run/`，即各工种 skill 目录下的 `dispatch-prompt.md`。
 
-具名 subagent 第一步会强制 `Skill` 加载同名 skill，无需主流程再手动指定 skill。
+**平台/基建工种覆盖（语言无关）**：项目初始化、多模块/workspace 搭建、依赖与构建系统配置、lint/format 工具、Docker、CI/CD、env 脚手架、发布工具——无论 Node、Java、Python、Go、Rust、.NET 等。**这类「脚手架/初始化」任务一律派平台工种（它会先探测语言生态再用对应工具链），不再落 implementer 兜底。**
 
-> 关于兜底：`forge-implementer` 是 **skill/prompt 模板名，不是具名 agent**。真正无任何工种匹配时，`subagent_type` 填 **`general-purpose`**，并用 `implementer-prompt.md` 构建 prompt——不要传 `subagent_type: forge-implementer`（无此 agent，会报错）。
+角色指令第一步会强制 subagent 读取同目录的 `SKILL.md`，无需主流程再手动指定 skill。
+
+> 关于兜底：`forge-implementer` 是 **skill/prompt 模板名，没有角色指令文件**。真正无任何工种匹配时，派通用 subagent 并用 `../forge-implementer/implementer-prompt.md` 构建 prompt。
 
 ## 模型选择
 
-具名工种 subagent 已自带 `model: sonnet`。下表用于**无匹配工种 → 走 `forge-implementer` 兜底**时，由主流程为 implementer 选模型：
+工种 subagent 在宿主支持指定模型时用轻量档。下表用于**无匹配工种 → 走 `forge-implementer` 兜底**时，由主流程为 implementer 选模型（宿主不支持指定则忽略）：
 
 | 任务特征 | 模型 |
 | -------- | ---- |
@@ -44,7 +46,7 @@
 | 路径 | 触发 | 怎么做 |
 | ---- | ---- | ---- |
 | **Inline** | 微小：≤1 文件 · 改动 ≲20 行 · 低风险 · 单工种 · 无依赖 | Controller **不派 subagent**，自己 inline 加载对应工种 skill 写完（省冷启动），做完照走 N4。**高风险绝不 inline。** |
-| **Single** | 中等 · 单工种 · 有判断逻辑 | Agent 工具派 **1 个**具名工种 subagent（默认路径） |
+| **Single** | 中等 · 单工种 · 有判断逻辑 | 派 **1 个**工种 subagent（角色指令见对应工种 skill 的 `dispatch-prompt.md`；默认路径） |
 | **Serial** | 多 task 但有依赖 / 改同一文件 | 串行逐个派单 subagent |
 | **Swarm** | 复杂 · 多工种/跨模块 · 无依赖可并行 | 多工种 subagent 各自**独立 worktree 并行**（≤3–4），Controller 收口合并（worktree 前置见 N2） |
 
@@ -58,9 +60,9 @@
 
 ## 派发 Subagent
 
-**Single / Serial / Swarm 路径**：使用 Agent 工具派发上表匹配到的具名 subagent，**不直接执行任务**。无匹配工种时退回 `forge-implementer`（general-purpose），参照 `${CLAUDE_PLUGIN_ROOT}/skills/forge-implementer/implementer-prompt.md` 构建 prompt。
+**Single / Serial / Swarm 路径**：为上表匹配到的工种派发 subagent，**不直接执行任务**——派发 prompt = 对应工种 skill 目录下 `dispatch-prompt.md` 的全文（角色指令）+ 下方「上下文交接契约」的内容。无匹配工种时退回 `forge-implementer`（通用 agent），参照 `../forge-implementer/implementer-prompt.md` 构建 prompt。
 
-**Inline 路径**：Controller 自己加载对应工种 skill（`Skill` 工具）inline 实现，不派 subagent；完成后同样进 N4。仅限 Router 判为 Inline 的微小、低风险 task。
+**Inline 路径**：Controller 自己读取对应工种 skill 的 `SKILL.md` inline 实现，不派 subagent；完成后同样进 N4。仅限 Router 判为 Inline 的微小、低风险 task。
 
 ### 上下文交接契约
 
@@ -76,7 +78,7 @@ Controller 与 subagent 的分工是固定的——**Controller 已经读过的�
 
 **留给 subagent 自己加载**（体量大或与工种强相关，不适合 Controller 代读）：
 
-- 项目的 `.claude/CLAUDE.md` 与 `.claude/rules/`
+- 项目的门面（`AGENTS.md`，无则 `.claude/CLAUDE.md`）与 `.claude/rules/`
 - 本工种相关的现有代码与约定
 
 各 `agents/forge-*-engineer.md` 已按这份契约声明各自要读什么，派发 prompt 不必重复交代。

@@ -3,7 +3,7 @@
 1. 从 `$ARGUMENTS` 提取 **项目仓库路径**，记为 `PROJECT_DIR`；**若 `$ARGUMENTS` 未提供路径（裸跑或只带 flag），`PROJECT_DIR` = 当前工作目录（cwd）**
 2. 扫描 `{PROJECT_DIR}/docs/specs/` 下所有编号目录（`1.xxx/`、`2.xxx/`），按编号排列
 3. 每个 feature 目录须含 requirements.md、design.md、tasks.md
-4. 加载 `{PROJECT_DIR}/.claude/CLAUDE.md` + `{PROJECT_DIR}/.claude/rules/`
+4. 加载项目门面（`{PROJECT_DIR}/AGENTS.md`，无则 `{PROJECT_DIR}/.claude/CLAUDE.md`）+ `{PROJECT_DIR}/.claude/rules/`
 5. 加载 `{PROJECT_DIR}/docs/specs/LESSONS.md`（架构决策和踩坑记录，开发时必须参考）
 6. 感知 **Memory**：检查 `{PROJECT_DIR}/docs/specs/memory/INDEX.md` 是否存在（结构化历史经验的检索入口，按 feature 在 N2 检索注入）。不存在则视为空记忆，不阻塞
 7. 验证 `PROJECT_DIR` 存在且可访问

@@ -111,7 +111,7 @@ date: {YYYY-MM-DD}
 
 ```text
 ✅ Feature {F}/{总F} | 任务 {N}/{总数} — {标题}
-🔍 AI review: {结果} | 🤖 Codex review: {结果}
+🔍 AI review: {结果} | 🤖 Reviewer: {结果}
 📊 Feature {done}/{total} | 总体 {done_f}/{total_f}
 🎯 AC 回写: {N} 标 [x] / {N} 标 ⚠️ MANUAL / {N} 保持 [ ]   (无 N6 触发时省略此行)
 ```

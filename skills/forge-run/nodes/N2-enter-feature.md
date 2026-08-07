@@ -30,7 +30,7 @@
 | --------------- | -------- |
 | IMPLEMENTING | 重新派发 N3 实现 subagent（实现可能未完成） |
 | VERIFYING | 直接进 N4 阶段1（Spec 合规审查） |
-| REVIEWING | 直接进 N4 阶段2（Codex 审查） |
+| REVIEWING | 直接进 N4 阶段2（Reviewer 审查） |
 | QA | 直接进 N6 重新触发 QA / 安全专项 |
 | DONE | 审查与 QA 已过但未落盘 → 进 N5 补完（回写 AC → 打 `[x]` → 清 IDLE） |
 
@@ -73,7 +73,7 @@
 | 会修改同一文件/模块 | 分属不同代码项目 |
 | 涉及共享状态定义（schema、API） | 天然隔离 |
 
-并行时用 Agent 工具派发**对应工种的具名 subagent**（`subagent_type` = `forge-{工种}-engineer`，见 N3 工种映射），而非 general-purpose。每个 subagent 自带工具沙箱与 `model: sonnet`，上下文天然隔离。所有任务都有依赖时退化为全串行。
+并行时为每个 task 派发**对应工种的 subagent**（工种映射见 N3）：派发 prompt 以该工种 skill 目录下的 `dispatch-prompt.md` 全文作为角色指令，而非 general-purpose 空白派发。subagent 上下文天然隔离；宿主支持为 subagent 指定模型时用轻量档。所有任务都有依赖时退化为全串行。
 
 ### 真并行的硬前置：worktree 隔离
 

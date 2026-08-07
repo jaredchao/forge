@@ -16,7 +16,7 @@ Controller（主 Claude）在 task 间只需：
 执行 `/clear`，然后重新加载：
 - 下一个 feature 的 specs（requirements.md、design.md、tasks.md）
 - `{PROJECT_DIR}/docs/specs/LESSONS.md`
-- 代码项目的 `.claude/CLAUDE.md` + `.claude/rules/`
+- 代码项目的门面（`AGENTS.md`，无则 `.claude/CLAUDE.md`）+ `.claude/rules/`
 
 全程自动继续，无需等待用户指令。
 
