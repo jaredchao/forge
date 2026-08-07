@@ -1,6 +1,7 @@
 ---
 name: forge-run
-description: Forge 自动开发入口。当用户要按 docs/specs 下的规格自动执行开发任务、说「forge run / 继续 forge 开发 / 自动开发」或使用宿主命令 /forge:run 时使用。从 RUN_STATE.md 续跑当前任务，逐 feature 走 N1-N8 完整流程直到全部完成。
+description: Forge 自动开发入口。仅在用户明确说出「forge run / 继续 forge 开发 / 开始自动开发」或使用宿主命令 /forge:run 时使用——这是长时间无人值守的开发流程，不要因为任务看起来相关就自行触发。从 RUN_STATE.md 续跑当前任务，逐 feature 走 N1-N8 完整流程直到全部完成。
+disable-model-invocation: true
 ---
 
 # forge-run — 自动执行当前任务（入口 2/3）
