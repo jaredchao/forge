@@ -1,0 +1,49 @@
+skills/forge-doc-syncer/SKILL.md
+  s_fa62876860bda2::t_37f1e4f8a1ade3 12
+skills/forge-run/nodes/N3-execute-task.md
+  s_fa62876860bda2::t_06c6f0c2038b6c 86
+skills/forge-test-runner/SKILL.md
+  s_fa62876860bda2::t_81fec9622186d6 87-89
+skills/forge-qa-engineer/SKILL.md
+  s_fa62876860bda2::t_37f1e4f8a1ade3 12
+skills/forge-contract-engineer/SKILL.md
+  s_fa62876860bda2::t_37f1e4f8a1ade3 12
+skills/forge-backend-engineer/SKILL.md
+  s_fa62876860bda2::t_37f1e4f8a1ade3 12
+skills/forge-implementer/implementer-prompt.md
+  s_fa62876860bda2::t_42fae1df15cb3a 6
+skills/forge-init/SKILL.md
+  s_fa62876860bda2::t_5363326752c4aa 3
+skills/forge-spec-writer/SKILL.md
+  s_fa62876860bda2::t_6d6b16f1fa7080 3
+  s_fa62876860bda2::t_c6f41b90af4a12 31
+skills/forge-database-engineer/SKILL.md
+  s_fa62876860bda2::t_37f1e4f8a1ade3 12
+skills/forge-frontend-engineer/SKILL.md
+  s_fa62876860bda2::t_5c9427b47df9b3 20-21,23
+  s_fa62876860bda2::t_37f1e4f8a1ade3 12
+skills/forge-code-reviewer/SKILL.md
+  s_fa62876860bda2::t_b7e4bb95c8e023 76
+skills/forge-implementer/SKILL.md
+  s_fa62876860bda2::t_37f1e4f8a1ade3 8
+skills/forge-platform-engineer/SKILL.md
+  s_fa62876860bda2::t_1431db6aad919f 24
+skills/forge-implementer/spec-reviewer-prompt.md
+  s_fa62876860bda2::t_9557b78e06f8d0 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "1d0cf0c254affbf79a48c0bfed51c9b86a522bf9",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
