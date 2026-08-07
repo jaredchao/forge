@@ -1,0 +1,23 @@
+skills/forge-init/SKILL.md
+  s_fa62876860bda2::t_694c9944831cc6 1-10
+skills/forge-prd/SKILL.md
+  s_fa62876860bda2::t_05d98f78526514 1-10
+codex/README.md
+  s_fa62876860bda2::t_c199ee4495f985 30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "6536d080fa50253dc8e14718a1dd57112ea25cd1",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
