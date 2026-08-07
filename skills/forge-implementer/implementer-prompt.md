@@ -62,7 +62,7 @@ Agent 工具（general-purpose 或匹配的 forge-* skill）:
 
     **绿色测试 ≠ 服务能跑。** 报 DONE 之前，必须在真实运行环境把本次改动**真的跑起来一次**，并把实际命令、输出片段、状态码写进报告。
 
-    怎么跑取决于项目类型——后端起进程再打端点（含一条鉴权失败路径）、前端构建通过再访问改动到的路由、migration 跑 up 也跑 down、CLI 在干净环境装一遍再执行。手段不限：项目预置 E2E、chrome-mcp、agent-browser、curl 都行，**选哪种就记录哪种证据**。
+    怎么跑取决于项目类型——后端起进程再打端点（含一条鉴权失败路径）、前端构建通过再访问改动到的路由、migration 跑 up 也跑 down、CLI 在干净环境装一遍再执行。手段不限：项目预置 E2E、浏览器驱动（Codex：browser_use/computer_use；Claude：agent-browser CLI）、curl 都行，**选哪种就记录哪种证据**。
 
     任何一项失败、跳过或无法执行 → 状态降为 **BLOCKED**，禁止报 DONE 或 DONE_WITH_CONCERNS。"我假定能跑"、"测试都过了所以应该没问题"、"环境起不来所以跳过" 都属于必须 BLOCKED 的情形。
 

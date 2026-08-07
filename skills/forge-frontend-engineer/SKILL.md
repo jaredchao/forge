@@ -100,7 +100,7 @@ npm run build
 单测 + 构建通过 ≠ 用户能用。报 DONE 之前必须执行：
 
 1. **启动 dev server**：`npm run dev` 或项目实际命令，确认不在启动阶段崩溃
-2. **访问本次新增或修改的每个路由**：页面要真正渲染出来，**控制台无 error**（warning 评估后处理），网络面板里 API 请求按预期发出且后端正确响应。访问手段不限：项目预置 E2E 框架（Playwright/Cypress 等）、chrome-mcp（无需安装，QA/implementer 可直接驱动）、agent-browser（语义化模拟用户）或手动打开浏览器都可
+2. **访问本次新增或修改的每个路由**：页面要真正渲染出来，**控制台无 error**（warning 评估后处理），网络面板里 API 请求按预期发出且后端正确响应。访问手段不限：项目预置 E2E 框架（Playwright/Cypress 等）、浏览器驱动（宿主自带：Codex 用 browser_use/computer_use，Claude Code 用 agent-browser CLI）或手动打开浏览器都可
 3. **核心交互至少触发 1 次**：表单提交、按钮点击、列表加载、路由跳转等本次涉及的主交互，端到端串通一次——从点击到 UI 反馈、到 API 调用、到数据回显。同样可用上述任一手段；选哪种就记录哪种的证据（用例 ID / 动作日志 / 截图）
 4. **后端尚未就绪的部分**：mock 也必须真的返回数据，页面在 mock 下能完整渲染；标注 `// TODO: replace mock when API ready`
 

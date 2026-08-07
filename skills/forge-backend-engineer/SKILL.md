@@ -110,7 +110,7 @@ mvn test
 
 1. **启动服务进程**：用项目实际启动命令（`npm run dev` / `go run ./cmd/...` / `uvicorn` / `./gradlew bootRun` 等）拉起服务，**确认不在启动阶段崩溃**，捕获并消除启动期 error 日志
 2. **健康检查命中**：调用 `/health`、`/ping`、`/readyz` 或项目约定的健康端点，返回 2xx
-3. **本次变更的每个 endpoint 至少 1 条 happy path 真实调用**：用 curl / httpie / Postman / 内置 HTTP client（或项目已有的 API E2E 套件、chrome-mcp 后台请求、agent-browser）实打实发请求，记录请求 + 状态码 + 响应体；不允许只跑 supertest mock
+3. **本次变更的每个 endpoint 至少 1 条 happy path 真实调用**：用 curl / httpie / Postman / 内置 HTTP client（或项目已有的 API E2E 套件、浏览器驱动发起的真实请求）实打实发请求，记录请求 + 状态码 + 响应体；不允许只跑 supertest mock
 4. **鉴权端点至少 1 条失败路径**：401 / 403 真的能返回
 5. **依赖外部服务的接口**：至少跑通一次与本地或测试环境真实依赖（数据库、Redis、消息队列、第三方 mock server）的交互
 

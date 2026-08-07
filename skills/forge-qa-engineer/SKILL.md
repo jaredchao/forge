@@ -110,7 +110,7 @@ mycli do-thing --input fixture.json   # 在干净 shell 中执行并断言输出
 
 **E2E 空通过即失败**：
 - 跑了框架但 0 用例执行 → `QA_RESULT=FAIL`，原因 "E2E 用例缺失"
-- 选了 chrome-mcp / agent-browser 但报告里没有任何端到端动作记录与断言 → 同样判 FAIL
+- 选了浏览器驱动但报告里没有任何端到端动作记录与断言 → 同样判 FAIL
 - 选了 API E2E 但只跑了健康检查没真调业务端点 → 同样判 FAIL
 
 不允许"框架没装/没用例/没动作"被解读为 PASS。
@@ -118,7 +118,7 @@ mycli do-thing --input fixture.json   # 在干净 shell 中执行并断言输出
 ### 6. 可视化回归（仅当涉及 UI 时）
 
 1. 确认 dev server 已在第 3 步起来
-2. 使用 chrome-mcp 或 agent-browser 导航到本 feature 涉及的每个路由（也可由项目已有 Playwright 截图脚本承担）
+2. 使用浏览器驱动（宿主映射）导航到本 feature 涉及的每个路由（也可由项目已有 Playwright 截图脚本承担）
 3. 截图保存到约定目录
 4. 对比基准截图：
    - 无基准 → 本次截图作为基准提交，并在报告中说明
@@ -132,7 +132,7 @@ E2E 用例之外，再走一条本 feature 最关键的 happy path，从用户/�
 
 工具按 feature 形态选：
 
-- Web UI：chrome-mcp 或 agent-browser（不依赖项目预置 E2E 框架，QA subagent 直接驱动）
+- Web UI：浏览器驱动（宿主映射；不依赖项目预置 E2E 框架，QA subagent 直接驱动）
 - API：curl / httpie 命中真实后端
 - CLI：在干净 shell 里跑真实命令
 - 后台任务：投递真实消息并观察消费方副作用
