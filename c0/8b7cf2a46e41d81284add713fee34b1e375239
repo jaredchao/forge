@@ -1,0 +1,57 @@
+skills/forge-contract-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_acb713cf2daec9 15
+  s_fa62876860bda2::t_da2846ef8902bd 18-19
+skills/forge-frontend-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_acb713cf2daec9 15
+  s_fa62876860bda2::t_da2846ef8902bd 18-19
+skills/forge-run/nodes/N1-init.md
+  s_fa62876860bda2::t_6114d3e8369edb 6
+skills/forge-platform-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_acb713cf2daec9 15
+  s_fa62876860bda2::t_da2846ef8902bd 18-19
+skills/forge-backend-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_da2846ef8902bd 18-19
+  s_fa62876860bda2::t_acb713cf2daec9 15
+skills/forge-code-reviewer/dispatch-prompt.md
+  s_fa62876860bda2::t_c408fa3a28230d 21-22
+skills/forge-start/prd.md
+  s_fa62876860bda2::t_afbc2f0a676795 60
+  s_fa62876860bda2::t_71d1df1f1f5caa 76-77
+  s_fa62876860bda2::t_b2eaf04c633276 212-238
+skills/forge-run/nodes/N3-execute-task.md
+  s_fa62876860bda2::t_c09be48191549e 82
+skills/forge-implementer/bugfix-prompt.md
+  s_fa62876860bda2::t_4079ad7fcfe800 63-64
+skills/forge-security/dispatch-prompt.md
+  s_fa62876860bda2::t_d86dbf83381caa 21
+README.md
+  s_fa62876860bda2::t_bec227bb76c8ea 168-169
+skills/forge-qa-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_332dc2f97cd4d2 19-20
+skills/forge-database-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_acb713cf2daec9 15
+  s_fa62876860bda2::t_da2846ef8902bd 18-19
+skills/forge-doc-syncer/SKILL.md
+  s_fa62876860bda2::t_4bdff338da84ef 60-61
+  s_fa62876860bda2::t_7f0d0f504d3d8b 71
+README.zh-CN.md
+  s_fa62876860bda2::t_9329efadc32b86 166-167
+skills/forge-run/nodes/N5-mark-done.md
+  s_fa62876860bda2::t_08571a267c852c 81-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "c08b7cf2a46e41d81284add713fee34b1e375239",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
