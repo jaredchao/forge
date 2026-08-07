@@ -47,8 +47,8 @@
 | ---- | ---- | ---- |
 | **Inline** | 微小：≤1 文件 · 改动 ≲20 行 · 低风险 · 单工种 · 无依赖 | Controller **不派 subagent**，自己 inline 加载对应工种 skill 写完（省冷启动），做完照走 N4。**高风险绝不 inline。** |
 | **Single** | 中等 · 单工种 · 有判断逻辑 | 派 **1 个**工种 subagent（角色指令见对应工种 skill 的 `dispatch-prompt.md`；默认路径） |
-| **Serial** | 多 task 但有依赖 / 改同一文件 | 串行逐个派单 subagent |
-| **Swarm** | 复杂 · 多工种/跨模块 · 无依赖可并行 | 多工种 subagent 各自**独立 worktree 并行**（≤3–4），Controller 收口合并（worktree 前置见 N2） |
+| **Serial** | 多 task 但有依赖（`Blocked-by` 链）/ 改同一文件 | 串行逐个派单 subagent，按 Blocked-by 拓扑序 |
+| **Swarm** | 复杂 · 多工种/跨模块 · frontier 内无依赖可并行 | 多工种 subagent 各自**独立 worktree 并行**（≤3–4），Controller 收口合并（worktree 前置与 frontier 定义见 N2） |
 
 判完在起始标记追加：`🧭 Router: {inline|single|serial|swarm} · {Fast|Standard|Full} — {理由}`，并写入 RUN_STATE 的 `route` 字段（cc-monitor 可显示）。
 

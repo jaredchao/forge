@@ -65,13 +65,15 @@
 
 ## 执行计划
 
-分析 tasks.md 的依赖关系，自行决定串行或并行：
+**依赖判断以 tasks.md 中每个任务的 `Blocked-by` 字段为准**：阻塞者全部 `[x]` 的任务构成**可执行边界（frontier）**，frontier 内的任务可并行；`Blocked-by` 未清空的任务等待。旧版 tasks.md 没有该字段时，退回下表现场推断：
 
 | 串行 | 并行 |
 | ---- | ---- |
-| 有显式依赖 | 无依赖 |
+| 有显式依赖（Blocked-by 未清） | 无依赖（Blocked-by: —，或阻塞者已全 [x]） |
 | 会修改同一文件/模块 | 分属不同代码项目 |
 | 涉及共享状态定义（schema、API） | 天然隔离 |
+
+> `Blocked-by` 为空但会改同一文件/共享 schema 的任务，仍按上表降级为串行——字段管逻辑依赖，物理冲突由本表兜底。
 
 并行时为每个 task 派发**对应工种的 subagent**（工种映射见 N3）：派发 prompt 以该工种 skill 目录下的 `dispatch-prompt.md` 全文作为角色指令，而非 general-purpose 空白派发。subagent 上下文天然隔离；宿主支持为 subagent 指定模型时用轻量档。所有任务都有依赖时退化为全串行。
 
