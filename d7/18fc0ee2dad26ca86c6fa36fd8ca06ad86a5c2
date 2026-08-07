@@ -1,0 +1,64 @@
+skills/forge-retro/SKILL.md
+  s_fa62876860bda2::t_ac68c22f2eaa0a 28
+  s_fa62876860bda2::t_2fce87c90a61b1 30
+  s_fa62876860bda2::t_461a08ee92a91c 1-12
+  s_fa62876860bda2::t_67cef77162ed3f 57
+  s_fa62876860bda2::t_c915ba7c403331 13-15,25-27
+  s_fa62876860bda2::t_1cfe7ad6cdc1cd 29
+  s_fa62876860bda2::t_fdba58c08e955e 31-33,54-56
+  s_fa62876860bda2::t_7be1354bfa2fa6 58
+  s_fa62876860bda2::t_431d200a07c7b9 16-24,34-53
+commands/status.md
+  s_fa62876860bda2::t_edd3bfa3a6ebe9 3
+skills/forge-start/SKILL.md
+  s_fa62876860bda2::t_e6be21e20381f0 1-33
+commands/init.md
+  s_fa62876860bda2::t_19b7ad22f955c5 1,3,5
+skills/forge-status/SKILL.md
+  s_fa62876860bda2::t_b9913249d60b2c 39
+  s_fa62876860bda2::t_7b497a7f727ceb 16
+  s_fa62876860bda2::t_01e06dac082dc3 1-10
+  s_fa62876860bda2::t_e92d9e91cf8605 33
+  s_fa62876860bda2::t_0899b34391c772 11-15
+  s_fa62876860bda2::t_fa33b67ca8ad89 17-19,30-32
+  s_fa62876860bda2::t_371500c34e0ffe 34-38
+  s_fa62876860bda2::t_cd2084fc699d94 20-29
+skills/forge-start/prd.md
+  s_fa62876860bda2::t_1172b0e150e735 1-3
+  s_fa62876860bda2::t_1cff2575dc829b 58
+  s_fa62876860bda2::t_887535b289738d 159
+  s_fa62876860bda2::t_ff2ecad1e318f9 4-6,55-57
+  s_fa62876860bda2::t_198c45d9ed47b1 59-61,156-158
+  s_fa62876860bda2::t_4e0e68ce26816b 160-162
+  s_fa62876860bda2::t_923810ce2a2036 7-54,62-155,163-391
+commands/retro.md
+  s_fa62876860bda2::t_59cecfae035f6d 3
+skills/forge-start/init.md
+  s_fa62876860bda2::t_5b4f00c5a466f2 1-3
+  s_fa62876860bda2::t_39d75d54194f81 105
+  s_fa62876860bda2::t_09583c1dca0b4d 23
+  s_fa62876860bda2::t_a76b8b22ba36f4 4-6,20-22
+  s_fa62876860bda2::t_66438326f47de4 24-26,102-104
+  s_fa62876860bda2::t_995f0904d359af 106-108
+  s_fa62876860bda2::t_1f5e5ee5d6631c 7-19,27-101,109
+commands/start.md
+  s_fa62876860bda2::t_d5b998610dc9e8 3
+commands/prd.md
+  s_fa62876860bda2::t_8b2d9de44b041d 1,3,5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "d718fc0ee2dad26ca86c6fa36fd8ca06ad86a5c2",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
