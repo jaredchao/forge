@@ -1,11 +1,11 @@
 ---
 name: forge-doc-syncer
-description: 文档同步 Skill，开发完成后自动更新 README、.claude/ 配置、specs CHANGELOG，保持文档与代码一致
+description: 文档同步 Skill，开发完成后更新 README 与 specs CHANGELOG，并对项目门面（CLAUDE.md/rules）做只读漂移检测——门面文件是人维护的稳定配置，本 skill 只报告建议，永不写入
 ---
 
 # forge-doc-syncer — 文档同步器
 
-在所有开发任务完成后，自动同步更新项目文档。确保文档和代码保持一致。
+在所有开发任务完成后同步项目文档。**写入范围只有两类：README（对外文档）与 specs CHANGELOG（本轮事实记录）。** 项目门面（`.claude/CLAUDE.md`、`.claude/rules/`、根目录 `AGENTS.md` 指针）是由 init 生成、人负责维护的稳定配置——本 skill 对它们只做只读漂移检测并给出建议，**一个字都不改**。
 
 ## 触发条件
 
@@ -49,25 +49,29 @@ description: 文档同步 Skill，开发完成后自动更新 README、.claude/ 
 - 如项目没有 README → 新建完整版
 - 不写废话，不放过时信息
 
-### 3. 更新 .claude/CLAUDE.md
+### 3. 门面漂移检测（只读，永不写入）
 
-检查变更是否影响项目结构，保持 ≤150 行：
+对照本轮变更的现实，检查门面文件是否失真——**只检测、只建议，不改任何门面文件**：
 
-- 新增了目录 → 更新「目录结构」
-- 新增了常用命令 → 更新「常用命令」
-- 引入了新技术栈 → 更新「技术栈」
-- 新增了 rules 文件 → 更新引用列表
+- 新增/删除了顶层目录 → CLAUDE.md「目录结构」是否已失真
+- 新增了常用命令 / 换了工具链 → 「常用命令」「技术栈」是否已失真
+- 出现了新模块（API 层 / 数据库层 / 合约）但无对应 rules → 是否值得新增 rule
+- 已有 rules 的 globs 与实际目录不匹配 → 哪条过时
 
-### 4. 更新 .claude/rules/
+每条命中生成一行建议：`{门面文件}: {失真点} → 建议 {具体改法}`。建议汇总写入第 5 步 CHANGELOG 的「门面漂移建议」段，**采纳与否由人决定**（人工修改，或显式重跑 forge-init）。
 
-检查变更中是否出现了新的模式或约定：
+> 为什么不自动写：门面是每个 session 注入的行为配置，写错一次影响所有后续工作；一轮开发产生的"事实"归 CHANGELOG，"经验"归 LESSONS/memory，"约束"的变更必须人拍板。
 
-- 新建了 API 层 → 考虑创建 `rules/backend-api.md`
-- 新建了数据库层 → 考虑创建 `rules/database.md`
-- 新建了合约 → 考虑创建 `rules/smart-contract.md`
-- 已有的 rules 中 globs 过时 → 更新路径
+### 4. 内容路由表（判断写到哪的依据）
 
-只在确实有新模块时才新增，不过度生成。
+| 信息性质 | 判据 | 归宿 | 谁写 |
+| --- | --- | --- | --- |
+| 约束（怎么干活） | 写错影响以后所有工作 | CLAUDE.md / rules/ | 人（本 skill 只给建议） |
+| 意图（要干什么） | 随需求演进、有版本 | requirements / design / tasks | forge-start 流程 |
+| 事实（干了什么） | 只增不改的流水 | README / CHANGELOG / acceptance / bugfix / security | 流程自动写 |
+| 经验（学到什么） | 可检索、反哺后续 | LESSONS / memory | Controller 收口写 |
+
+拿不准时问一句：这条信息写错了，是"以后的行为都会错"（约束 → 只建议），还是"只是记录失真"（事实 → 可写）。
 
 ### 5. 生成 specs CHANGELOG
 
@@ -90,18 +94,23 @@ description: 文档同步 Skill，开发完成后自动更新 README、.claude/ 
 ## Feature 2: {feature名}
 
 ...
+
+## 门面漂移建议（未应用，待人确认）
+
+- {门面文件}: {失真点} → 建议 {具体改法}
+- 无漂移时写「无」
 ```
 
-多次开发产生多个日期文件，形成完整的变更历史。
+多次开发产生多个日期文件，形成完整的变更历史。CHANGELOG 只增不改，永不回头编辑历史文件。
 
 ### 6. 验证文档一致性
 
-最后检查：
+最后检查。**修复范围仅限本 skill 自己写的文件（README / CHANGELOG）**，门面文件的问题一律并入漂移建议：
 
-- CLAUDE.md 中引用的 rules 文件都存在
-- rules 中的 globs 与实际目录匹配
-- README 中的命令与 package.json / Makefile 一致
-- 环境变量文档与 `.env.example` 一致
+- README 中的命令与 package.json / Makefile 一致 → 不一致直接修 README
+- 环境变量文档与 `.env.example` 一致 → 不一致直接修 README
+- CLAUDE.md 中引用的 rules 文件都存在 → 缺失记入漂移建议
+- rules 中的 globs 与实际目录匹配 → 过时记入漂移建议
 
 ## 输出
 
@@ -109,8 +118,7 @@ description: 文档同步 Skill，开发完成后自动更新 README、.claude/ 
 📝 文档同步完成
 
 README: {更新/新建} {N} 个项目
-CLAUDE.md: {更新/无变化}
-Rules: {新增 N 个 / 更新 N 个 / 无变化}
 CHANGELOG: {N} 个 feature
-一致性: {PASSED / 有 N 处已修复}
+门面漂移: {无 / N 条建议，见 CHANGELOG-{日期}.md「门面漂移建议」段}
+一致性: {PASSED / README 已修 N 处 / 门面问题 N 条已入建议}
 ```
