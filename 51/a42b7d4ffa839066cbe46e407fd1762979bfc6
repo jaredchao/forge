@@ -1,0 +1,43 @@
+skills/forge-backend-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_8c9b852f71c7a5 1-9
+  s_fa62876860bda2::t_e9e7c6483d4d7f 17
+skills/forge-qa-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_b5a580221e1be0 1-9
+  s_fa62876860bda2::t_4ccb9f2a13c139 18
+  s_fa62876860bda2::t_bfe75475e6db4e 26
+skills/forge-platform-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_4796e199815738 1-9
+  s_fa62876860bda2::t_b3401a08d147bb 17
+skills/forge-code-reviewer/dispatch-prompt.md
+  s_fa62876860bda2::t_57416cb7e73437 1-47
+skills/forge-security/dispatch-prompt.md
+  s_fa62876860bda2::t_a30f42c342480c 20
+  s_fa62876860bda2::t_62f4d32f236e84 1-10
+  s_fa62876860bda2::t_d1aaa7dc0fa710 37
+skills/forge-database-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_8dc826b278fec6 1-9
+  s_fa62876860bda2::t_40f5088a966646 17
+skills/forge-contract-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_851657cbfc5709 17
+  s_fa62876860bda2::t_fa6d6bcd59260a 1-9
+skills/forge-frontend-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_356ce5523a1016 27
+  s_fa62876860bda2::t_9eec7892a7c4bf 17
+  s_fa62876860bda2::t_d11291c5ab473a 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "51a42b7d4ffa839066cbe46e407fd1762979bfc6",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
