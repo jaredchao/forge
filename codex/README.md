@@ -14,13 +14,14 @@
 | --- | --- | --- |
 | `codex/agents/*.toml` | `~/.codex/agents/` | 7 个工种 subagent |
 | `skills/*/` | `~/.codex/skills/` | SKILL.md 跨工具标准，零改动共享 |
-| `codex/prompts/*.md` | `~/.codex/prompts/` | Forge 命令（移植中） |
+| `codex/prompts/*.md` | `~/.codex/prompts/` | Forge 命令（`/forge-run` 等 7 个薄 shim） |
 | 仓库根 | `~/.codex/forge` | 供 prompts 以固定路径引用节点文件 |
 
 装完后手动把 `config.snippet.toml` 的 `[agents]` 配置合入 `~/.codex/config.toml`。
 
 ## 与 Claude Code 版的差异
 
+- **命令层（零分叉）**：`commands/*.md` 与 `commands/forge-ai-nodes/` 保持单源、一行不改。`codex/prompts/` 的 7 个命令（`/forge-run`、`/forge-start`、`/forge-status`、`/forge-retro`、`/forge-ai`、`/forge-prd`、`/forge-init`）都是薄 shim：先加载 `codex/HOST-ADAPTER.md` 的全局映射表，再读 canonical 文件执行。所有宿主差异（`${CLAUDE_PLUGIN_ROOT}` 路径、`Skill`/`Agent` 工具、`codex:rescue`、CLAUDE.md 入口、模型档位、并发上限）都收敛在那一张表里，canonical 流程更新时 Codex 侧自动跟随。
 - **agent 定义**：`agents/*.md`（frontmatter + markdown）翻译为 `codex/agents/*.toml`（`name` / `description` / `developer_instructions`）。正文语义逐条对应，以下几点做了宿主适配：
   - skill 加载：Claude 的 `Skill` 工具调用改为按路径读取 `~/.codex/skills/<name>/SKILL.md`
   - 项目规则入口：`.claude/CLAUDE.md` 改为优先读项目根 `AGENTS.md`，无则回退 `.claude/CLAUDE.md`；`.claude/rules/` 是普通文件目录，双端共用不迁移
@@ -39,5 +40,6 @@
 - [x] `codex/agents/` —— 7 个工种 + 1 个 N4 审查/仲裁（`forge-code-reviewer`）subagent TOML
 - [x] `install-codex.sh` + `config.snippet.toml`
 - [x] `codex/nodes` -> `commands/forge-ai-nodes` symlink
-- [ ] `codex/prompts/` —— `/forge:run`、`/forge:ai` 等命令改写（去 `${CLAUDE_PLUGIN_ROOT}`、节点路径固定为 `~/.codex/forge/commands/forge-ai-nodes/`、派发语言改为显式 spawn 措辞、swarm 批次上限 6、N4 阶段 2 与仲裁由 `codex:rescue` 外呼改为 spawn `forge-code-reviewer`、PII 出站门范围相应收窄）
-- [ ] 用户项目侧 `AGENTS.md` 生成（与 CLAUDE.md 同源）
+- [x] `codex/prompts/` —— 7 个命令 shim + `HOST-ADAPTER.md` 全局映射表（canonical 命令/节点零分叉）
+- [x] 用户项目侧 `AGENTS.md` —— 由 HOST-ADAPTER「项目上下文入口」节定义：init 生成 CLAUDE.md 时在项目根创建 AGENTS.md symlink
+- [ ] 真实 Codex 环境端到端验证（字段兼容性、subagent 派发、一轮完整 N1–N8）
