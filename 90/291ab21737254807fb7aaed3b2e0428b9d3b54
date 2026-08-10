@@ -1,0 +1,26 @@
+skills/forge-qa-engineer/SKILL.md
+  s_fa62876860bda2::t_95c4914b1a4ac6 255
+  s_fa62876860bda2::t_c04dd68c3aaecf 77
+skills/forge-start/prd.md
+  s_fa62876860bda2::t_dbfc9277f649c0 385-386
+  s_fa62876860bda2::t_0e8f1ae1301013 399
+  s_fa62876860bda2::t_2634176ffac46e 144-145
+  s_fa62876860bda2::t_2aa311cf0c8078 357-360,363-364
+  s_fa62876860bda2::t_44f900c04cfa1b 81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "90291ab21737254807fb7aaed3b2e0428b9d3b54",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
