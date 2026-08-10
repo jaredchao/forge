@@ -50,7 +50,7 @@ QA / 安全的深度跟随 N4 判出的档位：
 
 触发后，Controller 先把 RUN_STATE `stage` 置为 `QA`（中断后 N2 可从此处续跑，直接重新触发 QA），再派发 QA subagent（角色指令 = `../forge-qa-engineer/dispatch-prompt.md` 全文）：
 
-1. 注入上下文：当前 feature 的 prd.md / design.md / tasks.md 路径、触发原因、服务启动命令、健康检查端点、所需环境变量、验收产物目录（`docs/specs/{N}.{feature}/acceptance/`，QA 直接写入 report.md 与截图——这是测试产物，不算状态文件）
+1. 注入上下文：当前 feature 的 requirements.md / design.md / tasks.md / **test-plan.md** 路径、触发原因、服务启动命令、健康检查端点、所需环境变量、验收产物目录（`docs/specs/{N}.{feature}/acceptance/`，QA 直接写入 report.md 与截图——这是测试产物，不算状态文件）
 2. Subagent 严格按 `forge-qa-engineer` 工作流执行：**先服务健康检查 → 再补测试 → 再跑测试 → 再 E2E + 端到端冒烟 → 再 AC 映射核验**
 3. 返回 `QA_RESULT: PASS | FAIL | BLOCKED | MANUAL_REQUIRED`
 
@@ -60,7 +60,7 @@ QA / 安全的深度跟随 N4 判出的档位：
 - 服务健康检查全绿
 - 单测 / 集成测试全绿
 - 端到端冒烟 PASS（命中真实后端，非纯 mock）
-- 每条 AC 都有明确证据或不可自动化说明
+- 有 test-plan 时：每条 TC 已执行且非 MANUAL 项全部通过（未执行 = 降级 FAIL）；无 test-plan 时：每条 AC 都有明确证据或不可自动化说明
 
 条件项 —— 仅当本 task 含**用户可达入口**（新增/改 路由 / UI 交互 / CLI / 对外 API）：
 - E2E ≥ 1 用例且全绿（0 用例不算 PASS）

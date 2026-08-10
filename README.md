@@ -155,9 +155,10 @@ your-project/
 │   │   └── feature-spec.md
 │   └── specs/                  # Output: generated specs
 │       ├── 1.user-auth/
-│       │   ├── requirements.md # Functional requirements
+│       │   ├── requirements.md # Requirement model (stories, BRs, GWT ACs, boundaries)
 │       │   ├── design.md       # Technical design
-│       │   └── tasks.md        # Task breakdown
+│       │   ├── tasks.md        # Task breakdown (Blocked-by + requirement links)
+│       │   └── test-plan.md    # TC list derived from requirements (black-box, pre-code)
 │       ├── 2.payment/
 │       ├── STATUS.md           # Global board (single-writer)
 │       ├── RUN_STATE.md        # Runtime state (single-writer; resume point)

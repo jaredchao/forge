@@ -44,7 +44,8 @@ description: QA 工程师 Skill，执行服务健康检查、端到端功能验�
 
 ### 2. 读取上下文
 
-- requirements.md 中的验收标准（**逐条列出**，准备做 AC ↔ 用例映射）
+- **test-plan.md（如存在，测试执行的唯一清单）**——逐条 TC 是你的执行单元，每条自带溯源（AC/BR/边界/安全约束）。你的职责是**照单执行取证**，临场补测只作为补充并在报告中标注「计划外」
+- requirements.md 中的验收标准与 Business Rules（**逐条列出原文**）——无 test-plan 的旧项目回退到直接按 AC 执行（AC ↔ 用例映射）
 - design.md 了解功能模块和接口契约、依赖的外部服务
 - `.claude/rules/testing.md`（如存在）
 - 扫描现有测试文件了解测试模式和覆盖情况
@@ -74,9 +75,8 @@ description: QA 工程师 Skill，执行服务健康检查、端到端功能验�
 - **数据库层**：migration 可执行（`up` 和 `down`）、查询结果正确
 - **E2E（强制，手段不限——按第 1 步选定的方式执行）**：
   - 本 feature 至少 1 条端到端 happy path，从用户入口（浏览器点击 / API 调用 / CLI 命令）穿透到数据落库再回到响应
-  - **每一条用户可感知的验收标准（AC）至少对应 1 条 E2E 执行证据**，AC ↔ 证据（test ID 或浏览器驱动的动作记录与截图）必须可映射
-  - 涉及鉴权的路径至少 1 条未登录 / 越权失败用例
-  - 表单 / 写操作至少覆盖 1 条参数校验失败
+  - **有 test-plan 时：每条 TC（不可自动化项除外）至少一次真实执行**，TC ↔ 证据（test ID 或浏览器驱动的动作记录与截图）必须可映射——鉴权失败、参数校验、并发等场景已在 TC 里，照单执行即可
+  - 无 test-plan（旧项目）时回退：每条用户可感知的 AC 至少 1 条 E2E 证据；涉及鉴权至少 1 条失败用例；表单/写操作至少 1 条校验失败
   - 选浏览器驱动时，这些"证据"以本轮 QA subagent 的导航步骤 + 关键断言 + 截图形式留存，截图落盘到验收产物目录（见 8.2）；选传统框架时，对应到提交进仓库的 spec 文件
 
 遵循项目已有的测试文件命名和目录约定。
@@ -139,24 +139,26 @@ E2E 用例之外，再走一条本 feature 最关键的 happy path，从用户/�
 
 记录到报告中：访问路径 / 调用命令、关键交互步骤、最终结果（数据是否真的写入、邮件是否真的发出、文件是否真的生成等**可观察的真实副作用**）。这一步不允许任何 mock。
 
-### 8. 验收标准核验
+### 8. 验收核验（逐 TC 执行）
 
-逐条核对 requirements.md 中的验收标准，输出 **AC ↔ 验证证据** 映射表：
+**有 test-plan 时**：逐条执行 TC，输出 **TC ↔ 执行证据** 映射表，并按溯源汇总回 AC（一条 AC 的**全部** TC 通过，该 AC 才算 PASS）：
 
 ```markdown
-| AC | 描述 | 验证方式 | 证据 | 回写状态 |
-| -- | ---- | -------- | ---- | -------- |
-| AC-001 | 用户能登录 | Playwright | tests/e2e/login.spec.ts::happy-path → passed | `[x]` |
-| AC-002 | 错误密码提示 | 浏览器驱动 | 本轮步骤 #3-#5 + acceptance/screenshots/AC-002/01-wrong-pwd-toast.png | `[x]` |
-| AC-003 | API 创建订单 | API E2E (curl) | POST /api/orders → 201 + 数据库新行 id=42 | `[x]` |
-| AC-004 | CLI 导出 csv | CLI E2E | `mycli export` 退出码 0 + outputs/export.csv 非空 | `[x]` |
-| AC-005 | 复杂下单流程 | 浏览器驱动 | "登录→加购→下单→看订单列表" 走通 + acceptance/screenshots/AC-005/ 逐步截图 | `[x]` |
-| AC-006 | 邮件通知 | 端到端冒烟 | mailhog 后台截图 + 邮件正文片段 | `[x]` |
-| AC-007 | 第三方对账（生产凭证） | ⚠️ 不可自动化 | 原因：需真实银行账户；手动验证 checklist 见附录 | `[ ] ⚠️ MANUAL` |
-| AC-008 | 未实现/未跑通 | — | — | `[ ]` 保持未勾 |
+| TC | 源 | 验证方式 | 证据 | 结果 |
+| -- | -- | -------- | ---- | ---- |
+| TC-001 | AC-001 | Playwright | tests/e2e/login.spec.ts::happy-path → passed | 通过 |
+| TC-002 | AC-001 | 浏览器驱动 | 步骤 #3-#5 + acceptance/screenshots/TC-002/01-invalid-url.png | 通过 |
+| TC-005 | BR-002 | API E2E (curl) | 重复短码 POST → 409 + 数据库无覆盖 | 通过 |
+| TC-012 | Boundary-并发 | API E2E (并发脚本) | 双请求恰一成功，另一 409 | 失败 → BUG-001 |
+| TC-015 | 安全约束 | API E2E (curl) | 未登录 POST → 401 无副作用 | 通过 |
+| TC-020 | AC-004 | ⚠️ 不可自动化 | 需真实银行账户，转人工 checklist | MANUAL |
 ```
 
-每条 AC 必须有对应证据。"⚠️ 需手动验证" 只允许用于**确实不可自动化**的场景（如真实支付、真实短信发送、生产凭证），并写明原因。
+计划外补测（临场发现值得验但 test-plan 没覆盖的场景）单独列出并标注「计划外」——这同时是给 test-plan 的补条建议，写进回报。
+
+**无 test-plan（旧项目）**：回退为逐条核对 requirements.md 的 AC，直接输出 AC ↔ 证据映射表，格式同上（源列即 AC 自身）。
+
+每条 TC 必须有对应证据。"⚠️ 不可自动化"只允许用于确实不可自动化的场景（真实支付、真实短信、生产凭证），并写明原因；BR/边界/安全源的 TC 失败与 AC 源的失败同等严重，一样触发 bugfix。
 
 ### 8.2 验收产出物落盘（目录规范）
 
@@ -166,15 +168,15 @@ E2E 用例之外，再走一条本 feature 最关键的 happy path，从用户/�
 docs/specs/{N}.{feature}/acceptance/
 ├── report.md                        # 验收报告（唯一入口，人审友好）
 └── screenshots/
-    ├── AC-001/
+    ├── TC-001/
     │   ├── 01-login-page.png        # {步骤序号}-{语义说明}.png
     │   └── 02-after-submit.png
-    ├── AC-002/
-    │   └── 01-wrong-pwd-toast.png
+    ├── TC-012/
+    │   └── 01-conflict-response.png
     └── ...
 ```
 
-`report.md` 模板：
+`report.md` 模板（逐 TC 组织；无 test-plan 的旧项目把 TC 换成 AC 同构组织）：
 
 ```markdown
 # 验收报告 — {N}.{feature}
@@ -182,26 +184,34 @@ docs/specs/{N}.{feature}/acceptance/
 - 日期: {YYYY-MM-DD}
 - 验收方式: {浏览器驱动（Codex browser_use | agent-browser CLI）/ Playwright / API E2E / ...}
 - 被测版本: git {commit 短 hash} · 服务 {启动方式与端口}
-- 汇总: 通过 {N} / 不通过 {N} / 无法验证 {N} / MANUAL {N}
+- 测试计划: test-plan.md v{N}（TC 共 {N} 条）
+- 汇总: 通过 {N} / 失败 {N} / 未执行 {N} / MANUAL {N}；按 AC 汇总: {N}/{total} PASS
 
-## AC-001: {AC 原文，逐字}
+## TC-001（源: AC-001）: {TC 场景，逐字}
 
-- 结论: 通过 | 不通过 | 无法验证 | ⚠️ MANUAL
+- 结果: 通过 | 失败 | 未执行 | ⚠️ MANUAL
 - 步骤: 1. {操作} 2. {操作} ...
-- 预期: {AC 期望的可观察结果}
+- 预期: {TC 声明的可观察结果}
 - 实际: {真实观察到的结果}
 - 截图:
-  ![登录页](screenshots/AC-001/01-login-page.png)
-  ![提交后](screenshots/AC-001/02-after-submit.png)
+  ![登录页](screenshots/TC-001/01-login-page.png)
 
-## AC-002: ...
+## TC-012（源: Boundary-并发）: ...
+
+- 结果: 失败 → bugfix/BUG-001.md
+- ...
+
+## 计划外补测
+
+- {场景} — {证据} — 建议补入 test-plan 的条目草稿
 ```
 
 规则：
 
-- 截图是**证据截图**（每 AC 关键步骤 1–3 张，覆盖"操作前 → 关键操作 → 结果"），不是像素级视觉回归基线；控制分辨率，避免仓库膨胀
-- 纯 API / CLI 的 AC 不强求截图，证据用命令 + 输出片段写进 report.md 对应段落
-- 不通过的 AC 同样截图留证（错误现场比通过截图更有价值），并在 bug 清单中引用
+- 截图是**证据截图**（每 TC 关键步骤 1–3 张，覆盖"操作前 → 关键操作 → 结果"），不是像素级视觉回归基线；控制分辨率，避免仓库膨胀
+- 纯 API / CLI 的 TC 不强求截图，证据用命令 + 输出片段写进 report.md 对应段落
+- 失败的 TC 同样截图留证（错误现场比通过截图更有价值），并在 bug 清单中引用
+- test-plan.md 的 checkbox 可随执行勾选（执行状态），但**场景内容不改**——补条建议走回报
 - report.md 与截图由 QA subagent 直接写入；`requirements.md` 的勾选仍走 8.1 的回写指令，由 Controller 落盘
 
 ### 8.1 输出 AC 回写指令（供 N5 / Controller 使用）
@@ -266,9 +276,10 @@ ACCEPTANCE_REPORT: docs/specs/{N}.{feature}/acceptance/report.md   (有验收产
 服务健康检查：{后端 PASS/FAIL | 前端 PASS/FAIL | DB PASS/FAIL}
 单元/集成测试：{N} 通过 / {N} 失败 / 覆盖率 {N}%
 E2E：手段={Playwright|Cypress|浏览器驱动|API|CLI|...}，{N} 条路径通过 / {N} 条失败 （0 路径 = FAIL）
+测试计划执行：TC {通过}/{总数}（失败 {N} · MANUAL {N} · 计划外补测 {N}）   (无 test-plan 时写「回退 AC 模式」)
 验收产物：{acceptance/report.md + {N} 张截图 | 无用户可达入口，未产出}
 端到端冒烟：{PASS/FAIL，附关键证据}
-验收标准：{N}/{total} 通过，{N} 需手动验证（每条均有证据或不可自动化说明）
+验收标准：AC {N}/{total} PASS（由 TC 结果汇总；一条 AC 全部 TC 通过才 PASS），{N} 需手动验证
 可视化回归：{PASS/FAIL/无基准已建立/无 UI 跳过}
 安全扫描：{状态}
 
@@ -283,4 +294,4 @@ NOT_VERIFIED:
   - AC-zzz
 ```
 
-**PASSED 的充要条件**：服务健康检查全绿 + 单测全绿 + E2E ≥ 1 条路径且全绿（手段不限）+ 端到端冒烟 PASS + 每条 AC 有证据。任一缺失即不得报 PASSED。
+**PASSED 的充要条件**：服务健康检查全绿 + 单测全绿 + E2E ≥ 1 条路径且全绿（手段不限）+ 端到端冒烟 PASS + **每条 TC 已执行且非 MANUAL 项全部通过**（无 test-plan 时退为每条 AC 有证据）。任一缺失即不得报 PASSED。

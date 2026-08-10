@@ -70,7 +70,8 @@ Controller 与 subagent 的分工是固定的——**Controller 已经读过的�
 
 **派发 prompt 必须备齐**（Inline 时为 Controller 自己的执行上下文）：
 
-- task 完整文本（从 tasks.md 提取，逐字传入）
+- task 完整文本（从 tasks.md 提取，逐字传入，含 `Blocked-by` 与 `关联` 字段）
+- **本 task 关联的需求原文与测试场景**：按 task 的 `关联` 字段，从 requirements.md 取对应 AC/BR 原文、从 test-plan.md 取对应 TC——实现方在写码前就知道会被怎么验（黑盒验收前置）
 - 场景上下文（当前 feature 位置、依赖、架构背景）
 - 代码项目路径
 - 相关 design.md 模块设计摘要

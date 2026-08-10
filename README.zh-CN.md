@@ -153,9 +153,10 @@ your-project/
 │   │   └── feature-spec.md
 │   └── specs/                  # 输出：生成的规格
 │       ├── 1.user-auth/
-│       │   ├── requirements.md # 功能需求与验收标准
+│       │   ├── requirements.md # 需求模型（用户故事、BR、GWT 验收标准、边界）
 │       │   ├── design.md       # 技术设计
-│       │   └── tasks.md        # 任务拆解
+│       │   ├── tasks.md        # 任务拆解（Blocked-by + 需求关联）
+│       │   └── test-plan.md    # 从需求派生的 TC 清单（黑盒，先于代码固定）
 │       ├── 2.payment/
 │       ├── STATUS.md           # 全局看板（单写入者）
 │       ├── RUN_STATE.md        # 运行态现场（单写入者；恢复点）
