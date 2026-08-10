@@ -1,0 +1,51 @@
+README.zh-CN.md
+  s_fa62876860bda2::t_1e0adf131f0505 156,158-159
+skills/forge-qa-engineer/SKILL.md
+  s_fa62876860bda2::t_ed3f0badd8f801 142,144,147-154,157-161
+  s_fa62876860bda2::t_096cf74f104977 47-48
+  s_fa62876860bda2::t_347f34341691cf 171,174-175,179,187-188,190,192,194,197-204,206
+  s_fa62876860bda2::t_dd74f26e745843 297
+  s_fa62876860bda2::t_647e73fe7c4b03 282
+  s_fa62876860bda2::t_1bae8d50b8c07c 78-79
+  s_fa62876860bda2::t_cb04d2496af7ca 279
+  s_fa62876860bda2::t_96441a5056cf11 211-214
+skills/forge-implementer/bugfix-prompt.md
+  s_fa62876860bda2::t_df6c0b1688ad2d 15-17
+skills/forge-run/nodes/N6-qa-eval.md
+  s_fa62876860bda2::t_e3dba802d4d061 53
+  s_fa62876860bda2::t_5a1083b709f187 63
+README.md
+  s_fa62876860bda2::t_bba2899c4bcf18 158,160-161
+skills/forge-qa-engineer/dispatch-prompt.md
+  s_fa62876860bda2::t_4471e81e04432e 34
+  s_fa62876860bda2::t_d9c22f7a3c52ba 17
+skills/forge-run/nodes/N3-execute-task.md
+  s_fa62876860bda2::t_95f1303067c114 73-74
+skills/forge-start/prd.md
+  s_fa62876860bda2::t_5d3d43a1756146 117-118
+  s_fa62876860bda2::t_2c377251371a05 155-164,167-180,191-197
+  s_fa62876860bda2::t_dc05a9832e1e4d 491-500
+  s_fa62876860bda2::t_be561c9ee306c7 303,306,312,318,321
+  s_fa62876860bda2::t_123a897865e9cc 334
+  s_fa62876860bda2::t_34e3e4a100561e 79-86
+  s_fa62876860bda2::t_756de6910928b4 340-383,392
+  s_fa62876860bda2::t_80283fc2d9868e 198
+skills/forge-code-reviewer/dispatch-prompt.md
+  s_fa62876860bda2::t_90ab9d6b593c48 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "64ddf9753f2c00bbef22d0649d5c1e20dbc6aafa",
+  "prompts": {},
+  "sessions": {
+    "s_fa62876860bda2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae8b7f4a-462b-4985-8c2f-5f82d550909e",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
