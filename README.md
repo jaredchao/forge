@@ -5,8 +5,9 @@ A Claude Code plugin that transforms Product Requirement Documents (PRDs) into p
 ## Features
 
 - **PRD to Specs**: Automatically generate technical specifications from requirement documents
-- **AI-Driven Development**: Execute tasks with specialized discipline agents (platform, frontend, backend, database, contract, QA, security)
-- **Tiered Review**: Review depth scales with risk × size — never zero, never downgraded for high-risk work
+- **AI-Driven Development**: One generalist implementer + independent verification (Reviewer/Security/QA) — the only division of labor is write vs. verify
+- **Lanes**: Ceremony scales with project size (solo / standard / swarm) — small features stop paying for big-project structure
+- **Two-shape gates**: Merged gate by default, three parallel gates on high-risk diffs — never zero, never downgraded
 - **Checkpoint & Recovery**: Resume mid-task across sessions from state files, not chat history
 - **Learning Loop**: Structured, retrievable lessons that feed back into later features
 - **Change Management**: Support requirement changes with version tracking
@@ -66,7 +67,7 @@ cd your-project
 /forge:status     # read-only: phase, progress, active task, next step
 ```
 
-`run` dispatches discipline subagents, runs tiered review + QA + security gates, marks tasks done, and continues until every feature is implemented.
+`run` picks a lane per feature (solo/standard/swarm), dispatches the generalist implementer, and runs full acceptance at the feature boundary, continuing until every feature is done.
 
 ## Workflow
 
@@ -77,11 +78,19 @@ Requirements (docs/prd/)
     ↓
 [/forge:run] → Automated Development (N1–N8)
     ↓
-For each task (depth scales with risk × size):
-  1. Dispatch the matching discipline subagent (platform/backend/…)
-  2. Review — Fast: Codex only · Standard/Full: Spec + Codex
-  3. QA + security gate (conditional: E2E only for user-facing surface)
-  4. Mark done + record lessons → RUN_STATE / STATUS / tasks
+Pick a lane (once per feature — ceremony scales with project size):
+  Solo (default for small features) — one generalist agent implements
+       all slices continuously in two dispatches
+       (direction check after the first slice; no mid-run gates or QA)
+  Standard — per task: implement → gates → smoke QA
+  Swarm — parallel branches, each in its own worktree
+    ↓
+Feature exit boundary (unconditional, the single full verification point):
+  Gates — merged single gate by default; Spec ‖ Reviewer ‖ Security in
+          parallel when the diff touches high-risk signals
+          (out-of-spec findings become proposals, except High/Critical security)
+  Full QA — all TCs + journeys + visual regression + acceptance artifacts
+  Feature-wide security review — where deferred audits get settled
     ↓
 [/forge:status] anytime → Production-Ready Code
 ```
@@ -123,26 +132,26 @@ These are orchestrated by the 3 entrypoints above; run them directly only when y
 
 ## Specialized Skills
 
-Forge includes specialized agents for different development tasks:
+The division of labor is **write vs. verify** — there are no discipline personas.
 
-- **forge-implementer**: General-purpose fallback (dispatched as `general-purpose` for tasks that match no discipline)
-- **forge-platform-engineer**: Project init & infra, language-agnostic (Node/Java/Python/Go/Rust/.NET…) — project scaffolding, multi-module/workspace, build & dependency systems, Docker, CI/CD, env scaffolding
-- **forge-frontend-engineer**: React/Vue/frontend development
-- **forge-backend-engineer**: Backend/API development
-- **forge-database-engineer**: Data modeling, migrations, query optimization
-- **forge-contract-engineer**: Smart contract development (EVM/Solana/Move)
-- **forge-qa-engineer**: Testing and quality assurance
-- **forge-security-engineer**: First-class security gate — code-level audit (OWASP) + optional dynamic scan, triggered by N6 on high-risk changes
-- **forge-doc-syncer**: Documentation synchronization
+**Implementation side has exactly one role** — the generalist implementer (`forge-implementer/dispatch-prompt.md`). Tasks are vertical slices that naturally span frontend, backend, and database; the model is a generalist, and a persona adds nothing (in practice the "backend engineer" was writing React anyway). The former discipline skills are **demoted to on-demand checklists** the implementer loads for whichever layers a slice touches:
 
-Auxiliary skills (invoked on demand, not dispatched per task):
+- **forge-platform-engineer** (checklist): project init & infra — scaffolding, build systems, Docker, CI/CD, env
+- **forge-frontend-engineer** (checklist): web UI — stack detection, component reuse, real-page verification
+- **forge-backend-engineer** (checklist): server APIs — layering, auth wiring, data access
+- **forge-database-engineer** (checklist): data modeling, migration discipline, queries
+- **forge-contract-engineer** (checklist): smart contracts (EVM/Solana/Move)
 
-- **forge-spec-writer**: Requirement docs → requirements/design/tasks specs
-- **forge-code-reviewer**: Two-round code review + security scan (Telegram alert on findings)
-- **forge-test-runner**: Auto-generate and run unit/E2E tests + visual regression
-- **forge-security**: METATRON-based penetration testing of deployment targets
+**Verification side stays independent** (the writer must never verify their own work — acceptance quality comes from independence, not disciplines):
 
-Each engineering discipline (platform/frontend/backend/database/contract/qa/security) also carries a **dispatch prompt** (`skills/forge-*/dispatch-prompt.md`): when the controller dispatches a subagent, that file is injected verbatim as the subagent's role instructions (role-by-prompt — no host agent registry needed; works with Claude Code's Agent tool and Codex's spawn_agent alike). Each subagent loads its skill as the single source of truth. Subagents are read-only on state files — only the controller writes specs/state (single-writer rule).
+- **forge-code-reviewer**: the Reviewer gate (review / re-verify / arbitration modes)
+- **forge-security-engineer**: first-class security gate — code-level audit (OWASP), runs in parallel with the other gates on high-risk diffs; out-of-spec findings split by severity (High/Critical mandatory, the rest become proposals)
+- **forge-qa-engineer**: boundary full acceptance (all TCs + journeys + visual regression + artifacts)
+- **forge-doc-syncer**: documentation sync (facade is read-only detection)
+
+Auxiliary skills: **forge-spec-writer** (spec generation), **forge-test-runner** (standalone test scaffolding, outside the N1–N8 pipeline), **forge-security** (METATRON penetration testing, explicit authorization required).
+
+Dispatch is **role-by-prompt**: the controller injects a role's `dispatch-prompt.md` verbatim as the subagent's instructions — no host agent registry needed; works with Claude Code's Agent tool and Codex's spawn_agent alike. Subagents are read-only on state files — only the controller writes specs/state (single-writer rule).
 
 ## Architecture
 
@@ -162,6 +171,7 @@ your-project/
 │       ├── 2.payment/
 │       ├── STATUS.md           # Global board (single-writer)
 │       ├── RUN_STATE.md        # Runtime state (single-writer; resume point)
+│       ├── METRICS.jsonl       # Per-stage timings (single-writer; append-only)
 │       ├── memory/             # Retrievable lessons: INDEX.md + one file per entry
 │       ├── security/           # Security reports per feature
 │       └── LESSONS.md          # Human-readable rolling summary
@@ -176,41 +186,40 @@ your-project/
 
 ### Review Process
 
-Review depth scales with **risk × size**. The router picks a tier when it dispatches the task:
+Gates come in exactly two shapes, decided **at verification time** from the actual diff:
 
-| Tier | When | Stages |
-| ---- | ---- | ------ |
-| **Fast** | Low risk, ≤2 files, no cross-module reach | Independent Reviewer only (it also cross-checks the task spec) |
-| **Standard** | Cross-file / cross-module / contract change | **Spec Compliance** → **Reviewer Quality** |
-| **Full** | Auth, payments, contracts, public surface, sensitive data | Both stages + mandatory QA and security gates |
+| Shape | When | Gates |
+| ---- | ---- | ----- |
+| **Merged gate** (default) | Diff touches no high-risk signal | One pass: quality + spec cross-check + OWASP in passing; depth self-scales with diff size |
+| **Three gates** | Diff touches a high-risk signal (auth mechanism changes, object-level authorization, anonymous endpoints, payments, contracts, new attack surface, new sensitive-data paths, destructive migrations) | **In parallel**: Spec Compliance ‖ Reviewer Quality ‖ Security Audit, same diff snapshot |
 
-1. **Spec Compliance Review**: Verifies implementation matches requirements exactly — nothing more, nothing less
-2. **Reviewer Quality Review**: An independent reviewer subagent (`forge-code-reviewer` role) checks code quality, logic defects, security (OWASP Top 10)
+**The spec is the only legislator**: every finding first passes a legislation filter — findings grounded in the spec get fixed as usual; out-of-spec enhancements (rate limiting, lock timeouts, extra defense layers) become **proposals for the user to approve**, with one exception: **High/Critical security findings are always mandatory** (production baseline — a spec that forgot to mention IDOR doesn't excuse shipping one). This rule comes from a measured failure mode: gate legislation + implementer copy-paste + memory retrieval lets out-of-spec controls compound run over run.
 
-Two invariants hold at every tier: **at least one correctness review always runs**, and **high-risk changes can never be downgraded**. Failed reviews trigger automatic fixes before proceeding. When reviewers disagree, the independent Reviewer arbitrates that specific conflict — it does not become the sole gatekeeper for spec, QA, or security.
+Fixes are batched: findings from all gates are merged and deduplicated, trivia (zero runtime-behavior change) is applied inline by the Controller, and the rest goes to one implementer dispatch. Re-verification is scoped — the fix plus that gate's own finding list goes back to **the gate that raised it**, not through a full re-review.
+
+Two invariants always hold: **at least one correctness review always runs**, and **high-risk changes can never be downgraded**. When gates disagree, the independent Reviewer arbitrates that specific conflict — it does not become the sole gatekeeper for spec, QA, or security.
 
 ### Checkpoint & Recovery (`RUN_STATE.md`)
 
-Forge tracks a per-task lifecycle (`IMPLEMENTING → VERIFYING → REVIEWING → QA → DONE → IDLE`) in `docs/specs/RUN_STATE.md`. Combined with `tasks.md` checkboxes and a recorded Git baseline (commit + working-tree file snapshot), this lets a re-run of `/forge:run` **resume mid-task** — restart at the review stage instead of redoing the whole task — and verify nothing changed underneath it before continuing. Recovery never relies on chat history.
+Forge tracks a per-task lifecycle (`IMPLEMENTING → REVIEWING → QA → DONE → IDLE`) in `docs/specs/RUN_STATE.md`. Combined with `tasks.md` checkboxes and a recorded Git baseline (commit + working-tree file snapshot), this lets a re-run of `/forge:run` **resume mid-task** — restart at the gate stage instead of redoing the whole task — and verify nothing changed underneath it before continuing. Recovery never relies on chat history. Every stage transition also appends a line to `docs/specs/METRICS.jsonl`, so `/forge:retro` can report where the time actually went.
 
 The checkbox is the commit point: a task is only marked `[x]` **after** review, QA, and AC write-back have all completed, so a skipped `[x]` can never mean a skipped quality gate. If the baseline shows unexpected edits, Forge marks the task `BLOCKED` with a precise recovery instruction rather than guessing.
 
-`RUN_STATE.md`, `STATUS.md`, `tasks.md`, `requirements.md`, `memory/`, and `LESSONS.md` follow a **single-writer** rule: only the controller writes them. Subagents return results and never touch state files, so parallel work can't corrupt the resume point.
+`RUN_STATE.md`, `STATUS.md`, `METRICS.jsonl`, `tasks.md`, `requirements.md`, `memory/`, and `LESSONS.md` follow a **single-writer** rule: only the controller writes them. Subagents return results and never touch state files, so parallel work can't corrupt the resume point.
 
 ### Learning Loop (`memory/`)
 
-Lessons are structured and retrievable, not just appended prose. On finishing a task the controller writes pitfalls, decisions, and reusable patterns to `docs/specs/memory/{slug}.md` with `type`/`tags` frontmatter, and indexes them in `INDEX.md`. When a later feature starts, Forge searches that index by keyword and injects the top matches (≤5) into context — so what one feature learned, the next one reads. A hit on a known high-risk pitfall raises the router's difficulty tier for that work.
+Lessons are structured and retrievable, not just appended prose. On finishing a task the controller writes pitfalls, decisions, and reusable patterns to `docs/specs/memory/{slug}.md` with `type`/`tags` frontmatter, and indexes them in `INDEX.md`. When a later feature starts, Forge searches that index by keyword and injects the top matches (≤5) into context — so what one feature learned, the next one reads. A hit on a known high-risk pitfall feeds into lane selection and gate-shape decisions (escalate only, never de-escalate). Out-of-spec gate proposals never enter memory — an unapproved enhancement is not a lesson.
 
-### Execution Router
+### Lanes (ceremony scales with project size)
 
-Instead of a fixed dispatch policy, the controller judges each feature (coarse) and each task (fine) once, emitting **execution path + discipline + review tier** together:
+The controller picks a lane once per feature — **the lane decides how much ceremony runs**, so small projects stop paying for big-project structure:
 
-- `inline` — controller implements directly, skipping subagent cold-start. Tiny, low-risk changes only; never for high-risk work.
-- `single` — one named discipline subagent (the default).
-- `serial` — dependent tasks, one at a time.
-- `swarm` — independent tasks in parallel, each in its own `git worktree`.
+- `solo` — default for small features: single module, ≤8 slices, no parallel win. One generalist agent implements **all slices continuously in two dispatches** (direction check after the first slice, then the rest run unattended), with zero mid-run gates or QA. All verification concentrates at the feature exit boundary. Total dispatches per feature: ~5-9 (the old per-task model needed ~75-80).
+- `standard` — multi-module / strongly dependent tasks: per-task implement → gates → smoke QA.
+- `swarm` — a frontier of ≥2 independent tasks: parallel branches, each in its own `git worktree`, merged back by the controller.
 
-Every path converges back to the controller before review. The chosen route is recorded in `RUN_STATE.md`.
+When unsure, start at `solo` — the first-slice checkpoint exposes a wrong call, and lanes can escalate but never silently de-escalate. The chosen lane is recorded in `RUN_STATE.md`; `solo` checkpoints each slice and `swarm` records each branch's worktree and stage, so interrupted runs resume precisely.
 
 ### Data Egress Gate
 
@@ -267,7 +276,7 @@ Forge will:
 
 ### Parallel Execution
 
-Independent tasks are dispatched to parallel subagents — but only when each runs in an isolated `git worktree` so they can't clobber each other's working tree or muddy diff attribution. Without worktree isolation, Forge marks them as parallel candidates and falls back to serial execution.
+Independent tasks are dispatched to parallel subagents — but only when each runs in an isolated `git worktree` so they can't clobber each other's working tree or muddy diff attribution. The controller creates those worktrees on the spot; no project setup is required. Parallelism falls back to serial only for three hard reasons — not a git repo, insufficient disk, or a host that can't dispatch subagents concurrently — and the run states which one applied.
 
 ### Context Management
 
@@ -305,7 +314,6 @@ MIT License - see [LICENSE](LICENSE) for details.
 - [ ] Integration with project management tools (Jira, Linear)
 - [ ] Visual progress dashboard
 - [ ] Multi-language PRD support
-- [ ] Automated E2E test generation
 
 ---
 

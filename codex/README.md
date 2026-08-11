@@ -1,6 +1,6 @@
 # Forge 在 Codex 中使用
 
-Forge 采用 skill-native 结构（借鉴 [obra/superpowers](https://github.com/obra/superpowers) 的多宿主模式）：全部能力——入口、N1–N8 编排、工种角色——都收敛在 `skills/` 的标准 SKILL.md 体系里，宿主中立。Codex 侧不需要任何适配层，靠原生 skill 发现直接使用。
+Forge 采用 skill-native 结构（借鉴 [obra/superpowers](https://github.com/obra/superpowers) 的多宿主模式）：全部能力——入口、N1–N8 编排、实现与验证角色——都收敛在 `skills/` 的标准 SKILL.md 体系里，宿主中立。Codex 侧不需要任何适配层，靠原生 skill 发现直接使用。
 
 ## 安装
 
@@ -15,7 +15,8 @@ Forge 采用 skill-native 结构（借鉴 [obra/superpowers](https://github.com/
 ## 前置
 
 - subagent 并行派发需要 `multi_agent` 功能（近期版本默认 stable 开启）：`codex features list` 确认；未开启则 `codex features enable multi_agent`。
-- Figma / Playwright 等可选能力按需在 `~/.codex/config.toml` 的 `[mcp_servers]` 配置；未配置时相关步骤自动降级并在回报中说明。
+- **浏览器验收用 Codex 原生 `browser_use`**（需要系统级操作时 `computer_use`），无需配置任何 MCP 浏览器服务——forge 不使用 Playwright / Cypress 之类的 E2E 框架。
+- Figma 等可选能力按需在 `~/.codex/config.toml` 的 `[mcp_servers]` 配置；未配置时相关步骤自动降级并在回报中说明。
 
 ## 使用
 
@@ -33,7 +34,7 @@ Forge 采用 skill-native 结构（借鉴 [obra/superpowers](https://github.com/
 ## 工作机制
 
 - **编排**：`skills/forge-run/` 内含 `SKILL.md`（入口）、`engine.md`（N1–N8 流程图）、`nodes/`（节点细则），按需加载。
-- **工种派发（role-by-prompt）**：Controller 派发 subagent 时，把对应工种 skill 目录下 `dispatch-prompt.md` 的全文作为角色指令注入——不依赖任何宿主的具名 agent 注册表。Codex 用 `spawn_agent`，Claude Code 用 Agent 工具，同一份文本两边通用。
+- **角色派发（role-by-prompt）**：实现侧只有一个通才角色（`forge-implementer/dispatch-prompt.md`，按切片触及的层加载各领域清单），验证侧是 Reviewer / 安全 / QA。Controller 派发时把对应 `dispatch-prompt.md` 全文作为角色指令注入——不依赖任何宿主的具名 agent 注册表。Codex 用 `spawn_agent`，Claude Code 用 Agent 工具，同一份文本两边通用。
 - **项目门面**：内容只维护一份在 `.claude/CLAUDE.md`；初始化会在项目根生成一行指针式 `AGENTS.md`（"请读取 `.claude/CLAUDE.md`"），两宿主共读同一正本。
 - **状态文件**：`docs/specs/` 下的 `tasks.md` / `RUN_STATE.md` / `STATUS.md` / `LESSONS.md` 与宿主无关，可在两边交替续跑同一个项目。
 

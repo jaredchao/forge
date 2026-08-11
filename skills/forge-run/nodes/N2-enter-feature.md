@@ -1,97 +1,92 @@
-# N2: 进入 Feature
+# N2: 进入 Feature（选道）
 
-1. 读取该 feature 的 requirements.md、design.md、tasks.md
-2. 断点恢复：`[x]` 已完成 → 跳过，`[DROPPED]` → 跳过，`[CHANGED]` → 按更新后描述执行
-3. 如该 feature 所有任务已完成 → 跳过，进入下一个 feature
+1. 读取该 feature 的 requirements.md、design.md、tasks.md、test-plan.md。
+2. 断点恢复：`[x]` 跳过，`[DROPPED]` 跳过，`[CHANGED]` 按更新后描述执行。
+3. 该 feature 全部任务已完成 → 确认边界满配已跑（见 N6），再进入下一 feature。
 
-## 恢复校验（RUN_STATE 有活动任务时强制）
+## 恢复校验（RUN_STATE 有活动单元时强制）
 
-当 N1 发现 RUN_STATE.md 存在活动任务（stage ∈ IMPLEMENTING/VERIFYING/REVIEWING/QA/BLOCKED）时，**先校验现场再决定动作，禁止盲目续跑或盲目重做**。校验只看 git 原生状态（specs 是 git 跟踪文件，无需另算指纹）：
+校验 Git 现场，禁止盲目续跑或盲目重做：
 
-1. **Commit 现场**：当前 `git rev-parse --short HEAD` 与基线 `git_commit` 是否一致
-2. **改动差集**：当前 `git status --porcelain` 的文件清单减去基线 `git_dirty_files`，得到**新增改动集**。
-   注意判据是「相对基线有无新增改动」，**不是「worktree 是否 clean」**——task 实现完成后 worktree 必然 dirty，用 clean 做前提会让中段续跑永远命中不了。
-3. **活动任务唯一**：RUN_STATE 的 `task` 在 tasks.md 中存在且仍为未完成
+1. **Commit**：当前 `git rev-parse --short HEAD` 与基线 `git_commit` 是否一致。
+2. **改动差集**：当前 porcelain 清单减基线 `git_dirty_files` = 新增改动集。判据是「相对基线有无新增」，不是「worktree 是否 clean」。基线读不到 `git_dirty_files` 时回退读旧字段 `dirty_files`；两者都没有才视为空。
+3. **状态文件剔除**：`RUN_STATE.md`、`STATUS.md`、`METRICS.jsonl`、`review/*.md` 是 Controller 自写的，从差集剔除。「规格被改」只认 requirements / design / tasks / test-plan。
+4. **活动单元有效**：RUN_STATE 的 `task` 在 tasks.md 中存在且未完成。`lane: swarm` 时改判 `parallel` 列表内每个 task，并走「并行现场的恢复」。
 
-按校验结果分支（自上而下取首个命中）：
+分支（自上而下取首个命中）：
 
 | 校验结果 | 动作 |
 | ---- | ---- |
-| commit 一致 + 新增改动集为空 + stage 有效 | **中段续跑**：直接从该 stage 进入对应节点（见下表），不重做已通过阶段 |
-| 新增改动**只落在本 task 的产出文件**（对照 tasks.md / design.md 声明的文件范围） | 视为本 task 自身产出（如 subagent 写完代码后中断），**中段续跑** |
-| 新增改动落在 `docs/specs/` 下 | 规格被改 → 标 `[CHANGED]`，清旧结论与 stage，从 N3 重做 |
-| commit 变了 / 新增改动落在本 task 范围外 | 置 `stage: BLOCKED`，输出 diff 摘要 + 精确恢复指令，升级用户，不擅自续跑 |
-| 活动任务不唯一 / 无法判定 | 置 `stage: BLOCKED`，输出诊断与精确恢复指令，升级用户，不擅自续跑 |
-| stage=BLOCKED | 读取 RUN_STATE 里的 reason/recovery，先尝试自动恢复；无果再升级用户 |
+| commit 一致 + 差集为空 + stage 有效 | 中段续跑（见下表） |
+| 新增改动只落在本单元的产出文件内 | 视为自身产出，中段续跑 |
+| 新增改动落在规格文件 | 标 `[CHANGED]`，清旧结论与 stage，重新派发 |
+| commit 变了 / 改动超出产出范围 | `BLOCKED`，输出 diff 摘要 + 恢复指令，升级用户 |
+| 活动单元不唯一 / 无法判定 | `BLOCKED`，输出诊断，升级用户 |
+| stage=BLOCKED | 按 reason/recovery 先尝试自动恢复，无果升级用户 |
 
 ### 中段续跑入口
 
-| RUN_STATE stage | 续跑入口 |
-| --------------- | -------- |
-| IMPLEMENTING | 重新派发 N3 实现 subagent（实现可能未完成） |
-| VERIFYING | 直接进 N4 阶段1（Spec 合规审查） |
-| REVIEWING | 直接进 N4 阶段2（Reviewer 审查） |
-| QA | 直接进 N6 重新触发 QA / 安全专项 |
-| DONE | 审查与 QA 已过但未落盘 → 进 N5 补完（回写 AC → 打 `[x]` → 清 IDLE） |
+| stage | 入口 |
+| ----- | ---- |
+| IMPLEMENTING | 重新派发实现 agent。Solo 道带「已完成切片清单 + 剩余切片」，已 commit 的切片不重做 |
+| REVIEWING | 进 N4。先读 `review/` 记录：有 pending → 只复验 pending；无记录 → 重派全部门 |
+| QA | 进 N6 重新触发该轮 QA |
+| DONE | 进 N5 补完落盘 |
 
-> 核心：恢复不依赖聊天历史，只由 RUN_STATE.md + tasks.md + Git 现场共同确定下一步。
->
-> 上面第 2 条「`[x]` 已完成 → 跳过」之所以安全，正是因为 `[x]` 由 N5 在 N6 之后才打——`[x]` 一旦出现即代表审查、QA、AC 回写全部完成，跳过不会丢任何质量门。
+旧值兼容：`VERIFYING` = `REVIEWING`；`route` 按 single/serial→standard、swarm→swarm 映射到 `lane`。
 
-## Learning Loop — Memory 读端（检索注入）
+### 并行现场的恢复（lane: swarm）
 
-进入 feature、判难度前，Controller 先检索结构化历史经验注入上下文。这是**自学习闭环的「读」端**，对应 N5 的「写」端。
+1. 对 `parallel` 每个条目，在它自己的 worktree 里做上述 Git 校验。
+2. 按各分支自己的 `stage` 续跑。
+3. 全部 DONE → 依次合并回主工作树（一次一个，每合一个跑一次构建冒烟，冲突即停升级），清空 `parallel`。
+4. worktree 不存在 → 该 task 退回 `[ ]` 重做。不假设已完成。
+5. 单分支 BLOCKED → 只阻塞该分支，其余照常。全部无法推进才整体升级。
 
-1. 读 `{PROJECT_DIR}/docs/specs/memory/INDEX.md`
-2. 用本 feature 的关键词（模块名 / 技术栈 / 涉及的 API·schema / 已知风险）匹配 INDEX 行的 `tags` 与钩子
-3. 命中条目读其 `memory/{slug}.md` 全文注入；**只取 top-K（≤5）最相关**，避免上下文膨胀
-4. 无 `memory/` 或无命中 → 跳过，不阻塞
+## Memory 读端
 
-输出：`🧠 Memory 命中 {n} 条：{标题列表}`（0 条则 `🧠 Memory 无相关经验`）。
+1. 读 `memory/INDEX.md`。
+2. 用本 feature 关键词（模块/技术栈/API/已知风险）匹配 tags 与钩子。
+3. 命中条目注入全文，取 top-K（≤5）。
+4. `type: process` 条目另取 top-2，不占 top-K 名额。
+5. 无 memory 或无命中 → 跳过。
 
-> 命中的经验会喂给下面的 Router 判难度——**历史高危踩坑会抬高难度档**。
+输出：`Memory 命中 {n} 条：{标题列表}`。命中的高危经验参与选道与开门判定（只升不降）。
 
-## Router — 判难度与执行计划（feature 粗判）
+## 选道（每 feature 判一次）
 
-每个 feature 进来时，Controller（Queen）**粗判一次整体难度**，定执行计划；注入的 Memory 经验参与判定。判完**始终回 Queen 收口**，subagent 无权自行决定路径。逐 task 的细判（具体派发路径 + 门禁档）在 N3。
+写入 RUN_STATE `lane`。道决定仪式数量。
 
-| feature 难度 | 信号 | 整体计划 |
-| ---- | ---- | ---- |
-| 轻 | 全是单文件/低风险小改 | 多数 task 走 N3 的 **Inline** 路径（主 Claude 直接做），少派 subagent |
-| 中 | 单/少量项目、有依赖、含共享 schema·API | N3 多走 **Single/Serial**，按依赖串行 |
-| 重 | 多模块 + 多项目 + 高风险 / 大范围重构 | N3 走 **Swarm 并行**（独立 worktree），见下方执行计划 |
+| 道 | 判据（取首个命中） | 执行形态 |
+| -- | ---- | ---- |
+| **Swarm** | frontier ≥2 个互不依赖、不改同一文件、各 ≥30min 的任务 | 并行 worktree（≤3-4），节奏同 Standard |
+| **Standard** | 多模块 / 强依赖 / 单任务体量大 | 逐任务：实现 → N4 → N6 → N5 |
+| **Solo**（默认起点） | 单模块 · 切片约 ≤8 · 无并行收益 | 两段派发连续实现，验证集中在边界 |
 
-输出：`🧭 Router 粗判：{轻/中/重} — {一句理由} → 计划 {以 Inline 为主 / 串行 / 并行}`。
+判不准从 Solo 起步。首切片检查点暴露误判时升级 Standard，已完成切片不重做。只升不降。
 
-## 执行计划
+输出：`选道：{solo|standard|swarm} — {一句判据}`
 
-**依赖判断以 tasks.md 中每个任务的 `Blocked-by` 字段为准**：阻塞者全部 `[x]` 的任务构成**可执行边界（frontier）**，frontier 内的任务可并行；`Blocked-by` 未清空的任务等待。旧版 tasks.md 没有该字段时，退回下表现场推断：
+### Solo 道
 
-| 串行 | 并行 |
-| ---- | ---- |
-| 有显式依赖（Blocked-by 未清） | 无依赖（Blocked-by: —，或阻塞者已全 [x]） |
-| 会修改同一文件/模块 | 分属不同代码项目 |
-| 涉及共享状态定义（schema、API） | 天然隔离 |
+1. 派实现 agent，范围 = 第一个切片 S1。
+2. S1 完成 → Controller inline 快审方向（模块划分、依赖选择、是否符合 design.md）。不派 subagent。
+3. 方向错 → 带意见重派 S1。误判过大 → 升级 Standard 道。
+4. 方向对 → 派实现 agent，范围 = 剩余全部切片，一次派发连续做完。每切片 commit 并回报。
+5. 实现 agent 自跑测试与真实自查（见其 dispatch prompt）。中途不派门禁、不派 QA。
+6. Controller 每收到切片 commit 就更新 RUN_STATE `slice` 字段。
+7. 全部切片完成 → 进 feature 退出边界：N4 门禁（全量 diff）→ N6 满配 QA + 安全全量审查 → N5 统一落盘。
 
-> `Blocked-by` 为空但会改同一文件/共享 schema 的任务，仍按上表降级为串行——字段管逻辑依赖，物理冲突由本表兜底。
+### Swarm 前置：worktree 隔离
 
-并行时为每个 task 派发**对应工种的 subagent**（工种映射见 N3）：派发 prompt 以该工种 skill 目录下的 `dispatch-prompt.md` 全文作为角色指令，而非 general-purpose 空白派发。subagent 上下文天然隔离；宿主支持为 subagent 指定模型时用轻量档。所有任务都有依赖时退化为全串行。
+1. 每个并行分支一个独立 `git worktree`，Controller 现场创建，完成后按归属合并回主工作树。
+2. 降级为串行的条件只有三条：不是 git 仓库、磁盘不足、宿主不支持并发派发。降级时写明是哪条。
+3. 依赖以 `Blocked-by` 为准；阻塞者全 `[x]` 的任务构成 frontier。改同一文件或共享 schema 的任务串行。
 
-### 真并行的硬前置：worktree 隔离
-
-并行 subagent 会同时改文件，**没有隔离就会互相踩工作树、污染 diff 归属**。因此真并行必须满足：
-
-1. 每个并行 subagent 在**独立的 `git worktree`** 中作业（一个 task 一个 worktree），完成后由 Controller 收敛 diff、按归属合并回主工作树
-2. 状态文件仍遵守**单写入者**：subagent 不写 RUN_STATE/tasks/requirements，只回报结果
-
-**不满足 worktree 隔离时，并行降级为串行**（宁可慢也不要脏现场）。当前若未配置 worktree，N2 只输出「并行候选」，实际仍串行执行。
-
-输出：
+## 执行计划输出
 
 ```text
-📂 Feature {N}/{总数} — {feature名}
-📋 执行计划：
-  串行 1: T-001 → T-002
-  并行 2: T-003 + T-004
-  串行 3: T-005 ← 依赖 T-003, T-004
+Feature {N}/{总数} — {feature名}
+道：{solo|standard|swarm} — {判据}
+计划：{切片/任务序列} → 边界（门禁 + FULL QA + 安全）
 ```

@@ -20,7 +20,7 @@ description: 自动生成测试用例并运行单元测试、组件测试、E2E 
 
 ```bash
 # 检查 package.json 中是否有测试依赖
-grep -E "vitest|jest|playwright|@testing-library" package.json
+grep -E "vitest|jest|@testing-library" package.json
 ```
 
 如果未配置，先安装：
@@ -72,19 +72,20 @@ npx vitest run --reporter=verbose
 - 失败测试的详细信息
 - 覆盖率报告（如已配置）
 
-### 4. 运行 E2E 测试（如已配置 Playwright）
+### 4. 运行 E2E（宿主浏览器驱动）
 
-```bash
-# 检查是否有 playwright
-test -f playwright.config.ts && npx playwright test
-```
+web E2E 用**宿主自带的浏览器驱动**——Claude Code 用 `agent-browser` CLI，Codex 用原生 `browser_use`。按用户故事的语义走流程，记录动作、断言与截图。
 
-### 5. 可视化回归（Chrome MCP）
+**不安装、不生成传统 E2E 框架**（Playwright / Cypress 等）。项目本来就有 E2E 命令的，在第 3 步「运行测试」里照常跑即可。
+
+纯 API / CLI 项目走 curl / 真实命令，不需要浏览器。
+
+### 5. 可视化回归
 
 如果变更涉及 UI 组件：
 
 1. 确保开发服务器运行中（`npm run dev`）
-2. 使用浏览器驱动（宿主映射：Codex 用 browser_use/computer_use，Claude Code 用 agent-browser CLI）：
+2. 使用宿主浏览器驱动（Claude Code：`agent-browser` CLI；Codex：原生 `browser_use`）：
    - 打开关键页面
    - 截图
    - 与 `specs/{feature-name}/screenshots/` 中的基准截图对比

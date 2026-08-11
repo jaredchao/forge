@@ -3,6 +3,8 @@ name: forge-database-engineer
 description: 数据库工程师 Skill，执行数据模型设计、migration、查询优化，自动适配 ORM 和数据库类型
 ---
 
+> **本文件是领域清单，不是独立派发角色。** 实现由唯一的通用实现 agent 承担（`forge-implementer/dispatch-prompt.md`）；当实现单元触及本层时，实现 agent 读取本文件作为该层的工作清单。工种 dispatch-prompt 已废除——分工只剩「写」与「验」，没有「前端/后端」。
+
 # forge-database-engineer — 数据库工程师
 
 执行数据库相关开发任务。自动识别 ORM/查询工具和数据库类型。
@@ -86,4 +88,4 @@ alembic upgrade head                 # Alembic
 
 - 创建的 migration 文件和 schema 变更
 - 验证结果
-- 需要其他工种配合的事项
+- 跨切片/跨层的衔接事项

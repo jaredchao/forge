@@ -3,6 +3,8 @@ name: forge-backend-engineer
 description: 后端工程师 Skill，执行后端/API 开发任务，自动适配项目技术栈（Node.js/Go/Python/Rust/Java 等），覆盖接口、服务层、认证授权、数据访问和后端测试
 ---
 
+> **本文件是领域清单，不是独立派发角色。** 实现由唯一的通用实现 agent 承担（`forge-implementer/dispatch-prompt.md`）；当实现单元触及本层时，实现 agent 读取本文件作为该层的工作清单。工种 dispatch-prompt 已废除——分工只剩「写」与「验」，没有「前端/后端」。
+
 # forge-backend-engineer — 后端工程师
 
 执行后端/API 开发任务。自动识别项目技术栈，遵循项目 `.claude/rules/` 中的规范。
@@ -135,4 +137,4 @@ mvn test
 - 实现的接口、服务或后端能力摘要
 - 测试内容和验证结果
 - API 契约、环境变量或数据库变更说明（如有）
-- 需要其他工种配合的事项
+- 跨切片/跨层的衔接事项

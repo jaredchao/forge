@@ -1,58 +1,47 @@
 ---
 name: forge-retro
-description: Forge 迭代复盘。当一轮开发收尾后用户要复盘、说「forge retro / 复盘 / 总结这轮开发」或使用宿主命令 /forge:retro 时使用。只读分析 + 追加 LESSONS.md，不改业务代码。
+description: Forge 迭代复盘。当一轮开发收尾后用户要复盘、说「forge retro / 复盘 / 总结这轮开发」或使用宿主命令 /forge:retro 时使用。只读分析 + 把经验写入 memory/ 与 LESSONS.md，不改业务代码。
 ---
 
 # forge-retro — 迭代复盘
 
-> 通常在 forge-run 收尾后手动运行做复盘；也可随时单独运行。
+在 run 收尾后（`STATUS.phase = READY_TO_RELEASE`）执行。路径参数 = `PROJECT_DIR`，缺省 cwd。可选 `--feature` 限定范围。不要在 run 进行中跑（与 N5 的 Memory 写端冲突）。
 
-用户输入中的路径参数记为 `PROJECT_DIR`；**未提供则取当前工作目录（cwd）**。可选 `--feature {N}.{feature-name}` 只复盘单个 feature。
+## Step 1: 收集事实（单一事实源）
 
-在一轮开发收尾后（通常主流程已置 `STATUS.md` 为 `READY_TO_RELEASE`）做结构化复盘，把过程经验沉淀进 `LESSONS.md`，并对规格与流程提出改进。**只读 + 追加 LESSONS，不改业务代码。**
-
-## Step 1: 收集本轮事实
-
-读取（单一事实源，不依赖记忆）：
-
-- `docs/specs/STATUS.md` — 各 feature 进度与阶段
-- 各 `docs/specs/{N}.{feature}/tasks.md` — 完成、`[CHANGED]`、`[DROPPED]` 分布
-- 各 `requirements.md` — AC 通过 / `⚠️ MANUAL` / 未验情况
-- `docs/specs/security/*.md` — 安全发现与修复结论
-- `docs/specs/RUN_STATE.md` — 是否有遗留 BLOCKED
-- Git log（本轮范围）— 返工次数、热点文件
+- `STATUS.md`、各 `tasks.md`（完成 / `[CHANGED]` / `[DROPPED]` 分布）、各 `requirements.md`（AC 状态）
+- `security/*.md`、`review/*.md`（门禁意见与处置）、`RUN_STATE.md`（遗留 BLOCKED）
+- `METRICS.jsonl`：相邻行 `ts` 之差 = stage 耗时。这是耗时的唯一数据源，禁止用 commit 间隔倒推
+- Git log：返工次数、热点文件
 
 ## Step 2: 复盘维度
 
-- **交付**：计划 vs 实际任务数、变更/废弃比例、预估时间偏差
-- **质量门**：Spec/Reviewer/QA/安全各拦下了什么、误报率、返工最多的环节
-- **踩坑**：阻塞点、环境问题、依赖问题及其根因
-- **规格质量**：哪些 `[CHANGED]` 源于 PRD/需求拆解不到位（可回推规格生成的拆分粒度）
+- 交付：计划 vs 实际、变更/废弃比例、预估偏差
+- 耗时结构（按 METRICS 聚合）：实现/门禁/QA 占比；选道分布（小 feature 没走 solo = 白付仪式钱）；门禁两档分布（几乎全三门 = 信号判定有问题）；fix_rounds 占比；增强提议数量与采纳率（全拒 = 门浪费判断力，全收 = 规格太薄）
+- 质量门：各门拦下什么、误报率、返工最多的环节
+- 踩坑：阻塞点与根因
+- 规格质量：哪些 `[CHANGED]` 源于拆解不到位
 
-## Step 3: 沉淀与改进
+## Step 3: 沉淀（双落点，缺一不可）
 
-1. 把有长期价值的经验**追加**到 `docs/specs/LESSONS.md`（格式：`## {日期} — 复盘 / {范围}`），不记流水账
-2. 给出可执行改进建议，分三类：
-   - 规格层（requirements/design/tasks 怎么拆更好）
-   - 流程层（节点/质量门/触发条件怎么调）
-   - 工程层（依赖、环境、CI 怎么固化）
+1. **`memory/`（必写）**：每条经验一个结构化条目（格式见 N5 Memory 写端），`type: process`、`source: retro`，INDEX 追加索引行。N2 只检索 memory，只写 LESSONS 等于白写。相近条目更新并升 confidence，不新建。写入前脱敏。
+2. **`LESSONS.md`（必写）**：追加人读摘要 `## {日期} — 复盘 / {范围}`，保留来龙去脉与取舍。
+3. **改进建议**（输出给人，不落盘）：规格层 / 流程层 / 工程层。
 
-## Step 4: 输出复盘报告
+## Step 4: 输出
 
 ```text
-📊 迭代复盘 — {范围}
-
-交付: 计划 {N} / 实际 {N} 任务 | 变更 {N} | 废弃 {N}
-质量门: Spec {拦截/返工} | QA {pass/fail} | 安全 {findings}
-Top 踩坑:
-1. {根因} → {改进}
-2. ...
-
-已沉淀 LESSONS: {N} 条
-改进建议: 规格 {N} / 流程 {N} / 工程 {N}
+迭代复盘 — {范围}
+交付: 计划 {n} / 实际 {n} | 变更 {n} | 废弃 {n}
+耗时: 总 {n}h | 中位单元 {n}min（实现 {n}% · 门禁 {n}% · QA {n}%）
+  选道: solo {n} / standard {n} / swarm {n} | 门禁: 合并门 {n} / 三门 {n}
+  修复循环: {n} 轮占 {n}% | 提议: {n} 条采纳 {n}
+质量门: {各门拦截} | Top 踩坑: {根因 → 改进}
+沉淀 memory: {n} 条 | 建议: 规格 {n} / 流程 {n} / 工程 {n}
 ```
+
+无 METRICS 时耗时段写「无计时数据」，不用倒推数据冒充实测。
 
 ## 约束
 
-- 只读分析 + 追加 `LESSONS.md`，**不改** tasks/requirements/RUN_STATE/STATUS（这些由 forge-run 主流程维护）
-- 复盘建议供人审，不自动改流程文件
+只读分析 + 写 `memory/`（含 INDEX）与 `LESSONS.md`。不改 tasks / requirements / RUN_STATE / STATUS / METRICS。建议供人审，不自动改流程文件。

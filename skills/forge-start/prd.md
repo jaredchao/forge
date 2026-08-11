@@ -335,8 +335,8 @@ _Avoid_: {禁用的同义词，逗号分隔}
 - **Blocked-by 显式声明**：每个任务紧跟一行 `Blocked-by: {T-编号列表}`，无阻塞写 `—`。这是执行期串行/并行判断的**唯一依据**——阻塞者全部 `[x]` 的任务即进入可执行边界（frontier），可并行派发。只写真正的门槛依赖，不写"顺手先做"的软偏好
 - **关联需求显式声明**：每个任务再跟一行 `关联: {AC/BR 编号列表}`，声明本任务实现/满足哪些需求条目。这是追踪链（需求 → 任务 → 测试 → 证据）的任务边，也让派发时能精准注入相关需求原文与对应 TC
 - **宽重构例外（expand–contract）**：改列名、改共享类型这类一次改动波及全库的机械变更，不硬切垂直片。拆成三段：先 expand（新旧并存，一个任务）→ 分批迁移调用方（按包/目录分批，每批一个任务，Blocked-by expand）→ 最后 contract（删旧形态，Blocked-by 全部迁移批次）
-- 预估完成时间（5min / 15min / 30min / 1h）
-- **粒度控制**：每个子 specs（feature 目录）不宜过大，单个 tasks.md 控制在 **10-15 个任务以内**。如果需求过大，应在 Step 6 之前拆成多个独立的 feature 目录（如 `2.user-auth-login`、`3.user-auth-register`），每个 feature 有自己的 requirements/design/tasks 三件套。这样执行时上下文可控，不会因为 specs 太大导致丢失关键信息
+- 预估完成时间（15min / 30min / 1h / 2h）
+- **粒度控制**：每个子 specs（feature 目录）不宜过大，单个 tasks.md 控制在 **5-8 个任务**（上限 10），按纵向切片拆——质量门按 task 收固定成本，切得越碎总开销越高（详见 `forge-spec-writer` 的「任务拆解原则」）。如果需求过大，应在 Step 6 之前拆成多个独立的 feature 目录（如 `2.user-auth-login`、`3.user-auth-register`），每个 feature 有自己的 requirements/design/tasks 三件套。这样执行时上下文可控，不会因为 specs 太大导致丢失关键信息
 - 任务描述避免写死文件路径与代码片段（易过时）；例外：原型已敲定的决策性片段（状态机、schema、类型形状）可内联
 
 ### Step 10.5: 生成 test-plan.md（从 requirements 派生）

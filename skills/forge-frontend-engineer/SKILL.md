@@ -3,6 +3,8 @@ name: forge-frontend-engineer
 description: 前端工程师 Skill，执行前端开发任务，自动适配项目技术栈（React/Vue/Svelte/Next.js 等），支持 Figma/Stitch 设计稿还原
 ---
 
+> **本文件是领域清单，不是独立派发角色。** 实现由唯一的通用实现 agent 承担（`forge-implementer/dispatch-prompt.md`）；当实现单元触及本层时，实现 agent 读取本文件作为该层的工作清单。工种 dispatch-prompt 已废除——分工只剩「写」与「验」，没有「前端/后端」。
+
 # forge-frontend-engineer — 前端工程师
 
 执行前端开发任务。自动识别项目技术栈，遵循项目 `.claude/rules/` 中的规范。
@@ -101,7 +103,7 @@ npm run build
 单测 + 构建通过 ≠ 用户能用。报 DONE 之前必须执行：
 
 1. **启动 dev server**：`npm run dev` 或项目实际命令，确认不在启动阶段崩溃
-2. **访问本次新增或修改的每个路由**：页面要真正渲染出来，**控制台无 error**（warning 评估后处理），网络面板里 API 请求按预期发出且后端正确响应。访问手段不限：项目预置 E2E 框架（Playwright/Cypress 等）、浏览器驱动（宿主自带：Codex 用 browser_use/computer_use，Claude Code 用 agent-browser CLI）或手动打开浏览器都可
+2. **访问本次新增或修改的每个路由**：页面要真正渲染出来，**控制台无 error**（warning 评估后处理），网络面板里 API 请求按预期发出且后端正确响应。访问手段用**宿主浏览器驱动**——Claude Code 用 `agent-browser` CLI，Codex 用原生 `browser_use`；手动打开浏览器看一眼也可。**不要为此安装 Playwright / Cypress 之类的 E2E 框架**
 3. **核心交互至少触发 1 次**：表单提交、按钮点击、列表加载、路由跳转等本次涉及的主交互，端到端串通一次——从点击到 UI 反馈、到 API 调用、到数据回显。同样可用上述任一手段；选哪种就记录哪种的证据（用例 ID / 动作日志 / 截图）
 4. **后端尚未就绪的部分**：mock 也必须真的返回数据，页面在 mock 下能完整渲染；标注 `// TODO: replace mock when API ready`
 
@@ -124,4 +126,4 @@ npm run build
 - 创建/修改的文件列表
 - 验证结果（lint + build）
 - 设计稿还原情况（如有设计稿）
-- 需要其他工种配合的事项
+- 跨切片/跨层的衔接事项

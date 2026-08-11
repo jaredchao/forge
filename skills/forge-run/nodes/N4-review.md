@@ -1,88 +1,90 @@
-# N4: Review（分级审查）
+# N4: 门禁
 
-每个 task 完成后执行。**审查档位由 N3 Router 判定**（Fast/Standard/Full，与执行路径一起给出），本节点据档执行——但「至少一道正确性审查」不可为零，高风险不得降级。
+触发时点：Solo 道在 feature 边界对全量 diff 跑一次；Standard/Swarm 道每单元完成后跑。
 
-## 审查档位（定义，供 N3 Router 与本节点共用）
+进入时置 `stage: REVIEWING`（门是只读的，中断重派无副作用），追加 METRICS 行。
 
-风险信号与档位如下；N3 Router 据此判档并连同执行路径（inline/single/serial/swarm）一并给出，N4 按档执行：
+## 高风险信号
 
-**风险信号**
-- 高：认证 / 授权 / 会话 / 支付 / 资金 / 合约 / 对外暴露接口 / 敏感数据（PII、密钥）/ DB 迁移
-- 中：跨模块集成、共享契约或状态变更（schema、API 类型）、用户可达入口（路由 / UI / CLI）
-- 低：模块内部实现、纯文档 / 注释 / 配置、仅类型定义、单文件小改
+- 认证 / 授权 / 会话 / 令牌机制本身的新增或变更
+- 新增或变更对象级 / 角色级授权判定（owner 校验、租户隔离、role 判断）。与是否复用既有中间件无关
+- 新增无需认证即可达的端点
+- 支付 / 资金 / 计费 / 智能合约
+- 新增攻击面类别：文件上传、反序列化、模板渲染、webhook/外部回调、原始 SQL 拼接、命令执行
+- 处理敏感数据（PII、密钥、凭证）的新增路径
+- 首次数据库接入，或破坏性迁移（数据回填、列类型变更、删列删表、新增唯一约束）
 
-**档位**（取命中的最高档）
+判定线索：信号描述的是机制与攻击面的**变更**，不是对它们的**使用**。「用」不升档，「改」和「新增可达面」升档。
 
-| 档位 | 条件 | N4 审查 | N6（详见 N6 文件） |
-| ---- | ---- | ------- | ---- |
-| **Fast** | 低风险 且 改 ≤2 文件 且 不跨模块 | 仅 Reviewer 单段（含 OWASP 顺带；**不**单独派 Spec Reviewer） | 一般不触发 |
-| **Standard** | 中风险 / 跨文件 / 跨模块 / 契约变更 | 两段：Spec → Reviewer | 评分或必触发时跑；E2E 仅当含用户可达入口 |
-| **Full** | 任一高风险信号 | 两段：Spec → Reviewer | 必触发完整 QA + 安全专项 |
+## 两档
 
-> 档位只决定「跑哪些」，不降低「跑了的那道要严」。判档结果写进 N4 起始标记（便于 cc-monitor / 复盘观察）：`🔍 N4 {Fast|Standard|Full} — {判档理由}`。
+本轮 diff 触及任一信号 → 三门；否则 → 合并门。起始标记：`N4 {合并门|三门} — {判定理由}`
 
-## 阶段 1：Spec Compliance Review（仅 Standard / Full）
+### 合并门（默认）
 
-**Fast 档跳过本阶段**（规格偏差由阶段 2 的 Reviewer 顺带核对）。Standard / Full 执行：
+派一个 Reviewer subagent（`../forge-code-reviewer/dispatch-prompt.md`，审查模式）：
 
-进入本阶段前，Controller 把 RUN_STATE `stage` 置为 `VERIFYING`（中断后 N2 可从此处续跑，不重做实现）。
+- 传入上下文包 + 本轮 diff + 档
+- 职责：质量 / 逻辑 / 规范 + Spec 核对（参照 `../forge-implementer/spec-reviewer-prompt.md` 清单）+ OWASP 顺带
+- 附加检查：文件单一职责；与既有实现重复；文件过大（只看新增）；测试是否断言行为而非机械
 
-派发专用 subagent，参照 `../forge-implementer/spec-reviewer-prompt.md` 构建 prompt。reviewer 同样遵守单写入者：**只读代码、只回报问题，不改任何 specs/状态文件**。
+### 三门（并行，同一 diff 快照）
 
-**目的：** 验证实现与规格严格一致——不多也不少。
+一条消息同时派发，互不等待。派发后到收口前 Controller 不改代码：
 
-传入：
-- task 完整需求文本
-- implementer 的实现报告
+1. **Spec 门** — `../forge-implementer/spec-reviewer-prompt.md`
+2. **Reviewer 门** — 审查模式。本档不做 OWASP（安全门独占）
+3. **安全门** — `../forge-security/dispatch-prompt.md`。省略条件：命中复审豁免，或未命中 N6 安全触发清单。省略时 Reviewer 恢复 OWASP（红线 6）
 
-Subagent 必须**读实际代码**而非信任报告，逐条核查：
-- 缺失的需求（漏做）
-- 多余的实现（多做）
-- 需求理解偏差（做错）
+## 汇总与修复回路
 
-结果：
-- ✅ Spec compliant → 进入阶段 2
-- ❌ Issues: [具体问题 + file:line] → 派发 implementer subagent 修复 → 重新进入阶段 1
+所有门结论回 Controller 收口，合并去重。
 
-## 出站门：PII 脱敏（调外部前强制）
+**第零步：立法权过滤**。每条意见先判「规格（任务文本/AC/BR/安全约束）里有依据吗」：
 
-把内容送出本机 / 交第三方之前**强制过一道脱敏**。出站边界 = 外部 API、Telegram、任何会被外部读取的写入。**本地 subagent 之间互传不拦**（阶段 2 的 Reviewer 派发属于本地互传）。
+- 有依据 → 进处置分类
+- 无依据 → 归「增强提议」，不实现、不进 memory，边界收口时呈用户拍板。例外：High/Critical 安全发现必修（红线 7）
 
-出站前扫描并拦截：
-- 硬编码密钥 / token / `.env` 内容 / 私钥 / 连接串
-- 客户真实数据（邮箱、手机号、身份证、地址等 PII）
-- 内网地址 / 凭证 / 内部 URL
+**处置分类**（每条意见必落一类，红线 8）：
 
-命中 → **脱敏后再出站**（占位替换，如 `sk-***`），输出标注 `🛡️ PII 出站拦截：脱敏 {n} 处`。**无法安全脱敏 → 暂停，不出站。**
+| 处置 | 适用 | 收尾 |
+| ---- | ---- | ---- |
+| 误报 | 门标疑似误报且 Controller 认同 | 记录理由入门禁记录 |
+| 冲突 | 两门对同一处代码结论相反 | 仲裁后归入其余类 |
+| 琐碎 | 运行时行为完全不变（红线 9） | Controller inline 直接改 |
+| 实质 | 其余全部 | 一次派实现 agent 修完全部实质意见 |
 
-> N5 的 Memory 对外写入、code-reviewer 的 Telegram 外发过本门。若宿主额外配置了会把 diff 送出本机的外部审查通道，传给它的内容也必须先过本门。
+分类以门的标注为起点，最终归类权在 Controller。拿不准按实质。
 
-## 阶段 2：独立 Reviewer 审查（所有档位都跑）
+**scoped 复验**：把修复 diff + 该门自己的意见清单发回提出意见的门，声明 `模式: 复验`。只验意见是否解决与修复是否引入新问题。修复 diff 包含 inline 琐碎项。只有琐碎无实质时不派复验。修复触及共享模块 / 新增文件 / 超出意见范围 → 该门全量重审。最多 3 轮（红线 12）。
 
-Fast 档**只跑这一段**，即「至少一道正确性审查」不可为零。进入前 Controller 把 RUN_STATE `stage` 置为 `REVIEWING`，再派发独立 Reviewer subagent（角色指令 = `../forge-code-reviewer/dispatch-prompt.md` 全文，审查模式）：
+复验通过 → 进 N6。
 
-- 传入本 task 涉及的变更文件 diff（不是整个 working tree）与 task 需求文本、审查档位
-- 要求审查代码质量、逻辑缺陷、安全问题（OWASP Top 10、注入、硬编码密钥等）
-- **Fast 档附加**：因为没有独立 Spec Reviewer，Reviewer 需额外核对「实现与 task 需求是否一致」（漏做 / 多做 / 做错）
-- 合理建议 → 派发 implementer subagent 修复后重新提交 Reviewer 复审
-- 误报 → 记录忽略理由后通过
+## 落盘：门禁记录
 
-**额外检查项（Reviewer 审查时附加要求）：**
-- 每个文件是否有单一职责和清晰接口
-- 是否遵循 `.claude/rules/` 规范
-- 本次变更是否导致文件过大（聚焦新增部分，不追溯历史）
+每轮 N4 写一份（含零意见）：Standard/Swarm 道 `review/{T-编号}.md`；Solo 道 `review/boundary.md`。它是 N5 打勾断言与 stage 重入的凭据。
 
-应跑的阶段均通过 → 进入 N6（QA 与安全评估）；N6 不触发任何门时由 N6 直落 N5 落盘。
+```markdown
+# {T-编号 | boundary} 门禁记录 — {合并门|三门}
+- diff 基线: git {短 hash} + 变更文件清单
+- 各门结论: Spec {…} · Reviewer {…} · 安全 {…|豁免|未触发}
+- fix_rounds: {N}
 
-## 冲突仲裁（Reviewer 收窄仲裁）
+| # | 门 | 意见 | 分类 | 处置 | 状态 |
 
-当**多个 reviewer 结论冲突**、或 **AI 自审 / Spec 审查与 Reviewer 意见相左**时，以**独立 Reviewer（`forge-code-reviewer` 仲裁模式）为该次冲突的裁判**——带双方意见与相关代码再派发一次，不投票、不取多数，Queen（Controller）按其结论收口。
+## 增强提议（规格外，未实现，待用户拍板）
+- [来源/严重度] {提议}
+```
 
-> 收窄边界：Reviewer 只仲裁「**审查意见之间的冲突**」，**不**因此成为所有门的唯一放行权——Spec / QA / 安全各门仍各自独立把关，多道防线不塌。
+零意见时意见表写 `（本轮无意见）`。
 
-## 红线
+## 冲突仲裁
 
-- **「至少一道正确性审查」不可为零**：Fast 至少 Reviewer 单段；Standard / Full 必须两段。
-- **PII 出站门强制**：任何出站（外部 API / Telegram / 外部审查通道）前必过脱敏，无法脱敏即暂停。
-- **仲裁只收窄到审查冲突**：不得把 Spec/QA/安全的放行权全收敛给 Reviewer。
-- **高风险 task 禁止降级**：命中任一高风险信号必须走 Full（两段 + N6 完整门），不得判为 Fast / Standard。
+两门对同一处代码结论相反时，派 Reviewer（仲裁模式）裁决，不投票。观点互补不算冲突。仲裁只管审查冲突，不持有 Spec/QA/安全的放行权。
+
+## 收口输出
+
+```text
+N4 收口 {合并门|三门} — 意见 {总数} → 实质 {n}（复验通过）· 琐碎 {n}（inline）· 误报 {n} · 提议 {n}
+门禁记录: review/{T-编号|boundary}.md
+```

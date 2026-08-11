@@ -1,25 +1,15 @@
 # N7: 上下文管理
 
-## task 完成后（Subagent 执行模式）
+## 单元之间
 
-Subagent 天然拥有隔离的上下文，**task 间无需 `/clear`**。
+Subagent 上下文天然隔离，单元间不 `/clear`。Controller 只保留：任务清单与依赖图、各单元门禁结论摘要、Memory 命中、RUN_STATE 现场。subagent 回报的实现细节压成一两句后丢弃。
 
-Controller（主 Claude）在 task 间只需：
-1. 读取下一个 task 的描述
-2. 从 LESSONS.md 提取与下一 task 相关的记录
-3. 构建 subagent prompt 并派发
-
-若 Controller 自身上下文达 **80%** → 执行 `/compact` 后继续。
+Controller 上下文达 80% → `/compact` 后继续。
 
 ## feature 完成后
 
-执行 `/clear`，然后重新加载：
-- 下一个 feature 的 specs（requirements.md、design.md、tasks.md）
-- `{PROJECT_DIR}/docs/specs/LESSONS.md`
-- 代码项目的门面（`AGENTS.md`，无则 `.claude/CLAUDE.md`）+ `.claude/rules/`
+执行 `/clear`，重新加载：下一 feature 的四件套（requirements / design / tasks / test-plan）、RUN_STATE 与 STATUS、项目门面 + `.claude/rules/`。Memory 由 N2 按新 feature 检索注入，此处不加载。
 
-全程自动继续，无需等待用户指令。
+## Controller inline 修改
 
-## task 执行中（非 Subagent 场景）
-
-如某 task 由 Controller 直接执行（无匹配 skill 且任务极小），上下文达 80% → 执行 `/compact` 后继续当前 task。
+Controller 唯一亲手改代码的场景是 N4 琐碎修复。该修改推高上下文时说明它不琐碎，按实质派实现 agent。

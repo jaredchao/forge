@@ -1,35 +1,30 @@
 ---
 name: forge-implementer
-description: Implementer / Spec Reviewer / Bugfix subagent 模板库，供 forge-run 在 N3/N4/N6 节点派发 subagent 时使用
+description: 唯一实现角色（通才实现者）+ Spec Reviewer / Bugfix prompt 模板，供 forge-run 在 N3/N4/N6 节点派发 subagent 时使用
 ---
 
-# forge-implementer — Subagent 模板库
+# forge-implementer — 实现角色与验证模板
 
-提供三个 prompt 模板，由 forge-run 的 Controller 在 N3、N4、N6 节点调用。
+实现侧只有**一个通才角色**（`dispatch-prompt.md`），没有前端/后端/数据库工种——分工只剩「写」与「验」。本目录同时存放两个验证类 prompt 模板，由 forge-run 的 Controller 在 N4、N6 调用。
 
-## 模板文件
+## 文件
 
-- `implementer-prompt.md` — N3 节点：派发执行 task 的 Subagent
-- `spec-reviewer-prompt.md` — N4 阶段 1：派发验证规格合规性的 Subagent
+- `dispatch-prompt.md` — **唯一实现角色**的派发指令（N3 所有道的实现派发都用它）。实现 agent 按触及的层加载各领域 SKILL.md 作为清单——没有前端/后端工种，只有一个通才实现者
+- `spec-reviewer-prompt.md` — N4：三门档独立 Spec 门的 prompt；同时是合并门做 spec 核对时照着走的清单
 - `bugfix-prompt.md` — N6 QA FAIL 后：派发修复缺陷的 Subagent（先建红色复现回路的诊断纪律，产物落 `bugfix/BUG-{id}.md`）
 
 ## 使用原则
 
 **Controller 负责：**
-- 从 tasks.md 提取 task 完整文本（不让 subagent 自己读文件）
-- 构建场景上下文（架构背景、依赖关系、相关 design.md 内容）
-- 传入 LESSONS.md 中与当前 task 相关的记录
+- 在 N3 装配一次「任务上下文包」（task 全文 + 关联 AC/BR/TC 原文 + 场景 + design 摘要 + Memory 命中），**N4 各门、N6 QA、bugfix 全程复用**，不重复提取
 - 处理 subagent 返回的状态（DONE / DONE_WITH_CONCERNS / BLOCKED / NEEDS_CONTEXT）
+- 汇总各门意见后**一次**派发修复，修复后走 scoped 复验（只验提过的意见，不整轮重审）
 
 **Subagent 负责：**
-- 在隔离上下文中执行单一 task
-- 遵循 `.claude/rules/` 规范
+- 在隔离上下文中完成派发单元（Solo 道的切片段 / Standard 道的 task / Swarm 道的分支）
+- 遵循 `.claude/rules/` 规范与 dispatch-prompt 的实现纪律（复用先于新写、同型扫描、行为测试、不预防性加规格外防御）
 - 完成后报告状态和发现
 
-## 模型选择参考
+## 模型选择
 
-| 任务特征 | 建议模型 |
-| -------- | -------- |
-| 明确 spec，改 1-2 文件 | fast |
-| 跨文件集成，有判断逻辑 | standard |
-| 架构设计、需要广泛理解 | opus |
+一行规则（与 N3 一致）：实现与验证一律标准档；架构设计类单元可上最强档；只有 PII 出站扫描用 fast。

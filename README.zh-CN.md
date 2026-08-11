@@ -5,8 +5,9 @@
 ## 特性
 
 - **PRD 转规格**：从需求文档自动生成技术规格说明
-- **AI 驱动开发**：按工种派发专业 agent（平台/前端/后端/数据库/合约/QA/安全）
-- **分级审查**：审查深度随「风险 × 体量」浮动——永不为零，高风险永不降级
+- **AI 驱动开发**：通才实现 agent + 独立验收（Reviewer/安全/QA）——分工只剩「写」与「验」
+- **选道执行**：仪式数量随项目规模伸缩（solo / standard / swarm）——小项目不为大流程付费
+- **两档门禁**：默认合并门，高风险 diff 并行三门——永不为零，高风险永不降级
 - **断点恢复**：跨会话从状态文件续跑，不依赖聊天历史
 - **自学习闭环**：结构化经验可被检索，回流到后续 feature
 - **变更管理**：支持需求变更并进行版本跟踪
@@ -66,7 +67,7 @@ cd your-project
 /forge:status     # 只读：阶段、进度、当前任务、下一步
 ```
 
-`run` 会派发对应工种的 subagent，跑分级审查 + QA + 安全门，标记任务完成，直到所有 feature 实现完毕。
+`run` 按 feature 规模选道（Solo/Standard/Swarm），派通才实现 agent 开发，在 feature 边界跑满配验收，直到所有 feature 完成。
 
 ## 工作流
 
@@ -77,11 +78,17 @@ cd your-project
     ↓
 [/forge:run] → 自动开发（N1–N8）
     ↓
-每个 task（深度随风险 × 体量浮动）：
-  1. 派发匹配的工种 subagent（平台/后端/…）
-  2. 审查 —— Fast：仅独立 Reviewer · Standard/Full：Spec + Reviewer
-  3. QA + 安全门（条件化：E2E 仅针对用户可达入口）
-  4. 回写 AC → 标记完成 → 沉淀经验（RUN_STATE / STATUS / tasks）
+选道（每 feature 判一次，仪式数量随规模伸缩）：
+  Solo（小 feature 默认）—— 通才实现 agent 两段派发连续做完全部切片
+                            （首切片方向快审，中途零门禁零 QA）
+  Standard —— 逐任务：实现 → 门禁 → 冒烟 QA → 落盘
+  Swarm —— frontier 并行，各分支独立 worktree
+    ↓
+feature 退出边界（无条件必跑，唯一的满配验证点）：
+  门禁 —— 默认合并门单段；diff 触及高风险信号则 Spec ‖ Reviewer ‖ 安全 三门并行
+          规格外意见只能提议（High/Critical 安全发现除外）
+  满配 QA —— 全量 TC + 旅程 + 可视化回归 + 验收产物落盘
+  安全全量审查 —— 豁免的兑现点
     ↓
 [/forge:status] 随时查看 → 生产就绪的代码
 ```
@@ -121,26 +128,26 @@ Forge 对外只有 **3 个入口**，其余由 Controller 内部编排。
 
 以上 3 个入口会自动编排它们，只在需要精细控制时单独运行：`/forge:init`（仅初始化项目上下文）、`/forge:prd`（生成规格 / `--change`）、`/forge:ai`（N1–N8 引擎，`/forge:run` 调用它）、`/forge:retro`（迭代复盘）。
 
-## 工种与技能
+## 角色与技能：分工只剩「写」与「验」
 
-- **forge-implementer**：通用兜底（无匹配工种时以 `general-purpose` 派发）
-- **forge-platform-engineer**：项目初始化与工程基建，语言无关（Node/Java/Python/Go/Rust/.NET…）——项目骨架、多模块/workspace、构建与依赖系统、Docker、CI/CD、env 脚手架
-- **forge-frontend-engineer**：React/Vue 等前端开发
-- **forge-backend-engineer**：后端 / API 开发
-- **forge-database-engineer**：数据建模、migration、查询优化
-- **forge-contract-engineer**：智能合约开发（EVM/Solana/Move）
-- **forge-qa-engineer**：测试与质量保证
-- **forge-security-engineer**：一等安全关卡——代码级审计（OWASP）+ 可选动态扫描，由 N6 在高风险变更时触发
-- **forge-doc-syncer**：文档同步
+**实现侧只有一个角色**——通才实现 agent（`forge-implementer/dispatch-prompt.md`）。任务是纵向切片，天然横跨前后端与数据库；模型是通才，工种 persona 不提供任何增益（实测中"后端工程师"照样在写 React）。原五个工种的知识**降格为按需加载的领域清单**：
 
-按需调用的辅助 skill（不按 task 派发）：
+- **forge-platform-engineer**（清单）：项目初始化与工程基建——骨架、构建系统、Docker、CI/CD、env
+- **forge-frontend-engineer**（清单）：Web UI——技术栈识别、组件复用、页面真跑验证
+- **forge-backend-engineer**（清单）：服务端 API——分层、认证接线、数据访问
+- **forge-database-engineer**（清单）：数据建模、migration 纪律、查询
+- **forge-contract-engineer**（清单）：智能合约（EVM/Solana/Move）
 
-- **forge-spec-writer**：规格文档生成
-- **forge-code-reviewer**：两轮代码审查 + 安全扫描
-- **forge-test-runner**：自动生成并运行单测 / E2E + 视觉回归
-- **forge-security**：基于 METATRON 的部署目标渗透测试
+**验证侧保持独立**（写的人不能自己验——验收质量的来源是独立性，不是工种）：
 
-各工程工种（平台/前端/后端/数据库/合约/QA/安全）各自带有**派发角色指令**（`skills/forge-*/dispatch-prompt.md`）：Controller 派发 subagent 时把该文件全文注入为角色指令（role-by-prompt——不依赖宿主的具名 agent 注册表，Claude Code 的 Agent 工具与 Codex 的 spawn_agent 通用）。每个 subagent 加载同名 skill 作为唯一行为准则来源。subagent 对状态文件只读——只有 Controller 写 specs/状态（单写入者规则）。
+- **forge-code-reviewer**：门禁 Reviewer（审查 / 复验 / 仲裁三模式）
+- **forge-security-engineer**：一等安全关卡——代码级审计（OWASP），高风险 diff 时与另两道门并行；规格外发现按严重度分流（High/Critical 必修，其余提议）
+- **forge-qa-engineer**：边界满配验收（全量 TC + 旅程 + 可视化回归 + 验收产物）
+- **forge-doc-syncer**：文档同步（门面只读检测）
+
+按需调用的辅助 skill：**forge-spec-writer**（规格生成）、**forge-test-runner**（独立测试脚手架，不在 N1–N8 流程内）、**forge-security**（METATRON 部署目标渗透，需显式授权）。
+
+派发方式是 **role-by-prompt**：Controller 把角色的 `dispatch-prompt.md` 全文注入为 subagent 角色指令——不依赖宿主的具名 agent 注册表，Claude Code 的 Agent 工具与 Codex 的 spawn_agent 通用。subagent 对状态文件只读——只有 Controller 写 specs/状态（单写入者规则）。
 
 ## 架构
 
@@ -160,6 +167,7 @@ your-project/
 │       ├── 2.payment/
 │       ├── STATUS.md           # 全局看板（单写入者）
 │       ├── RUN_STATE.md        # 运行态现场（单写入者；恢复点）
+│       ├── METRICS.jsonl       # 各 stage 耗时（单写入者；只追加）
 │       ├── memory/             # 可检索经验：INDEX.md + 每条一文件
 │       ├── security/           # 各 feature 的安全报告
 │       └── LESSONS.md          # 人读的滚动摘要
@@ -174,41 +182,42 @@ your-project/
 
 ### 审查流程
 
-审查深度随**风险 × 体量**浮动，由 Router 在派发时一并判定：
+门禁只有两档，在**验的时刻**按本轮 diff 判定：
 
-| 档位 | 条件 | 阶段 |
+| 档 | 条件 | 门禁 |
 | ---- | ---- | ---- |
-| **Fast** | 低风险、≤2 文件、不跨模块 | 仅独立 Reviewer（同时顺带核对 task 规格） |
-| **Standard** | 跨文件 / 跨模块 / 契约变更 | **Spec 合规** → **Reviewer 质量** |
-| **Full** | 认证、支付、合约、对外接口、敏感数据 | 两段 + 强制 QA 与安全门 |
+| **合并门**（默认） | diff 未触及高风险信号 | 单段：质量 + 规格核对 + OWASP 顺带，深度随 diff 体量自适应 |
+| **三门** | diff 触及高风险信号（认证机制变更、对象级授权判定、匿名端点、支付、合约、新增攻击面、敏感数据新增路径、破坏性迁移） | **并行**：Spec 合规 ‖ Reviewer 质量 ‖ 安全审计，读同一份 diff 快照同时派发 |
 
-1. **Spec 合规审查**：验证实现与规格严格一致——不多也不少
-2. **Reviewer 质量审查**：独立审查 subagent（`forge-code-reviewer` 角色）核查代码质量、逻辑缺陷、安全问题（OWASP Top 10）
+**规格是唯一立法者**：门禁意见先过立法权过滤——规格里有依据的照常修；规格外的增强（限流、锁超时这类）只能进「增强提议」由用户拍板，**唯一例外是 High/Critical 安全发现**（生产底线，规格漏写也必修）。这条规则的来源是实测教训：门禁立法 + 实现者复制 + 记忆检索会让规格外的控制自我强化复利。
 
-两条不变量在任何档位都成立：**至少一道正确性审查不可为零**，**高风险变更永不降级**。审查未过会自动触发修复。reviewer 意见冲突时由独立 Reviewer 仲裁该次冲突——但它不因此成为 Spec / QA / 安全的唯一放行权。
+修复走**汇总后一次派发**：所有门的意见合并去重，琐碎项（运行时行为完全不变）由 Controller 直接改，其余一次性交给实现 agent；修完只把意见清单发回**提出意见的那道门**复验，不整轮重审。
+
+两条不变量在任何档都成立：**至少一道正确性审查不可为零**，**高风险变更永不降级**。门之间意见冲突时由独立 Reviewer 仲裁该次冲突——但它不因此成为 Spec / QA / 安全的唯一放行权。
 
 ### 断点恢复（`RUN_STATE.md`）
 
-Forge 在 `docs/specs/RUN_STATE.md` 中跟踪每个 task 的阶段生命周期（`IMPLEMENTING → VERIFYING → REVIEWING → QA → DONE → IDLE`）。配合 `tasks.md` 的 checkbox 与记录的 Git 基线（commit + 工作树文件快照），重跑 `/forge:run` 可以**中段续跑**——断在审查阶段就从审查阶段接上，而不是重做整个 task——并在继续前校验现场没有被改动过。恢复过程完全不依赖聊天历史。
+Forge 在 `docs/specs/RUN_STATE.md` 中跟踪每个 task 的阶段生命周期（`IMPLEMENTING → REVIEWING → QA → DONE → IDLE`）。配合 `tasks.md` 的 checkbox 与记录的 Git 基线（commit + 工作树文件快照），重跑 `/forge:run` 可以**中段续跑**——断在门禁阶段就从门禁接上，而不是重做整个 task——并在继续前校验现场没有被改动过。恢复过程完全不依赖聊天历史。
 
 checkbox 是提交点：task 只有在审查、QA、AC 回写**全部完成之后**才会被标 `[x]`，所以「跳过已 `[x]` 的 task」永远不会等于跳过某道质量门。若基线显示有预期外的改动，Forge 会置 `BLOCKED` 并给出精确恢复指令，而不是猜着往下跑。
 
-`RUN_STATE.md`、`STATUS.md`、`tasks.md`、`requirements.md`、`memory/`、`LESSONS.md` 遵守**单写入者**规则：只有 Controller 写。subagent 只回报结果、从不碰状态文件，因此并行作业不会破坏恢复点。
+`RUN_STATE.md`、`STATUS.md`、`METRICS.jsonl`、`tasks.md`、`requirements.md`、`memory/`、`LESSONS.md` 遵守**单写入者**规则：只有 Controller 写。subagent 只回报结果、从不碰状态文件，因此并行作业不会破坏恢复点。
+
+每次 stage 切换还会往 `docs/specs/METRICS.jsonl` 追加一行计时记录（只追加、不读回），`/forge:retro` 据此回答「时间到底花在实现、门禁还是 QA 上」——不靠 commit 间隔倒推。
 
 ### 自学习闭环（`memory/`）
 
-经验是结构化、可检索的，而不只是追加的流水账。task 完成后 Controller 把踩坑、决策、可复用封装写入 `docs/specs/memory/{slug}.md`（带 `type`/`tags` frontmatter）并登记进 `INDEX.md`。后续 feature 启动时按关键词检索该索引，注入命中度最高的若干条（≤5）——这一轮学到的，下一轮读得到。命中已知高危踩坑会抬高 Router 的难度档。
+经验是结构化、可检索的，而不只是追加的流水账。任务完成后 Controller 把踩坑、决策、可复用封装写入 `docs/specs/memory/{slug}.md`（带 `type`/`tags` frontmatter）并登记进 `INDEX.md`。后续 feature 启动时按关键词检索该索引，注入命中度最高的若干条（≤5）——这一轮学到的，下一轮读得到。命中已知高危踩坑会参与选道与开门判定。门禁的规格外提议不进 memory——未被采纳的增强不是经验。
 
-### 执行路由（Router）
+### 选道（执行形态随规模伸缩）
 
-Controller 不用固定的派发策略，而是对 feature（粗判）和每个 task（细判）各判一次，一次给出**执行路径 + 工种 + 审查档位**：
+Controller 对每个 feature 只判一次道，**道决定仪式数量**——小项目不再为大流程的结构付费：
 
-- `inline` —— Controller 自己实现，省掉 subagent 冷启动。仅限微小、低风险改动，高风险绝不使用
-- `single` —— 派一个具名工种 subagent（默认路径）
-- `serial` —— 有依赖的任务逐个串行
-- `swarm` —— 无依赖任务并行，各自在独立的 `git worktree` 中作业
+- `solo` —— 小 feature 默认：单模块、切片 ≤8、无并行收益。通才实现 agent **两段派发连续做完全部切片**（首切片方向快审后其余免检），中途零门禁零 QA，全部验证集中在 feature 边界。全 feature 派发次数约 5-9 次（旧模式约 75-80 次）
+- `standard` —— 多模块 / 强依赖：逐任务实现 → 门禁 → 冒烟 QA
+- `swarm` —— frontier 上有 ≥2 个互不依赖任务：并行分支，各自独立 `git worktree`，Controller 收口合并
 
-所有路径在审查前都回到 Controller 收口。选定的路径记录在 `RUN_STATE.md` 中。
+判不准从 solo 起步——首切片检查点会暴露误判，可升不可降。选定的道记录在 `RUN_STATE.md`；`solo` 逐切片记 checkpoint、`swarm` 逐分支记 worktree 与进度，中断后都能精确续跑。
 
 ### 出站脱敏门
 
@@ -265,7 +274,7 @@ Forge 会：
 
 ### 并行执行
 
-无依赖的任务会派发给并行 subagent——但**前提是每个都在独立的 `git worktree` 中运行**，否则它们会互相踩工作树、污染 diff 归属。不满足 worktree 隔离时，Forge 只把它们标为「并行候选」，实际降级为串行执行。
+无依赖的任务会派发给并行 subagent——但**前提是每个都在独立的 `git worktree` 中运行**，否则它们会互相踩工作树、污染 diff 归属。worktree 由 Controller 现场创建，项目无需预先配置。只有三条硬原因会降级为串行——不是 git 仓库、磁盘不足、宿主不支持并发派发 subagent——降级时会写明是哪一条。
 
 ### 上下文管理
 
@@ -303,7 +312,6 @@ MIT 许可证 - 详见 [LICENSE](LICENSE)
 - [ ] 集成项目管理工具（Jira、Linear）
 - [ ] 可视化进度仪表板
 - [ ] 多语言 PRD 支持
-- [ ] 自动化 E2E 测试生成
 
 ---
 

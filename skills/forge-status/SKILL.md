@@ -17,6 +17,7 @@ description: Forge 进度查询入口（纯只读）。当用户想看 forge 开
 2. 读 `{PROJECT_DIR}/docs/specs/RUN_STATE.md`（当前活动 `feature` / `task` / `stage`；`BLOCKED` 时读 `reason` / `recovery`）。
 3. 读各 feature 的 `tasks.md`（`[x]` / `[ ]` / `[CHANGED]` / `[DROPPED]` 分布）与 `requirements.md` 的 AC 勾选（含 `⚠️ MANUAL`）。
 4. 读 `{PROJECT_DIR}/docs/specs/security/`（若有：列报告与**未修复的 High/Critical**）。
+5. 读 `{PROJECT_DIR}/docs/specs/METRICS.jsonl` 末尾若干行（若有）：取最近完成 task 的耗时与当前 stage 的已用时长（当前时刻减最后一行 `ts`）。**没有就省略这一行输出，不要倒推估算。**
 
 ## 输出
 
@@ -29,6 +30,7 @@ description: Forge 进度查询入口（纯只读）。当用户想看 forge 开
 
 ✅ AC: {已确认}/{总} · ⚠️ 待人工确认: {N}
 🔒 安全: {无未修复 High/Critical | {N} 项待修，见 security/}
+⏱️ 近期节奏: 最近 {N} 个 task 中位 {N}min · 当前 stage 已用 {N}min   (无 METRICS 时省略此行)
 
 ➡️ 下一步：{ forge-run 继续开发 | forge-start 调整需求(变更) | 全部完成，可发布 + forge-retro 复盘 }
 ```

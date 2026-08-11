@@ -3,6 +3,8 @@ name: forge-contract-engineer
 description: 智能合约工程师 Skill，执行合约开发、测试、部署，自动适配 EVM/Solana/Move 等链和开发框架
 ---
 
+> **本文件是领域清单，不是独立派发角色。** 实现由唯一的通用实现 agent 承担（`forge-implementer/dispatch-prompt.md`）；当实现单元触及本层时，实现 agent 读取本文件作为该层的工作清单。工种 dispatch-prompt 已废除——分工只剩「写」与「验」，没有「前端/后端」。
+
 # forge-contract-engineer — 智能合约工程师
 
 执行智能合约开发任务。自动识别链类型和开发框架。
@@ -133,4 +135,4 @@ aptos move test
 - 合约代码和接口
 - 测试结果和覆盖率
 - 部署脚本
-- 需要其他工种配合的事项（如前端需要的 ABI 和合约地址）
+- 跨切片/跨层的衔接事项（如前端需要的 ABI 和合约地址）
