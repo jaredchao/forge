@@ -1,0 +1,59 @@
+skills/forge-start/prd.md
+  s_991b1d4048999f::t_af3d35b19064b5 316
+skills/forge-qa-engineer/dispatch-prompt.md
+  s_991b1d4048999f::t_162a75698ef164 33
+skills/forge-test-runner/SKILL.md
+  s_991b1d4048999f::t_162a75698ef164 77,88
+skills/forge-run/nodes/N4-review.md
+  s_991b1d4048999f::t_cd296e95dd1128 25,28,35,37
+  s_991b1d4048999f::t_72eeafab8505df 65
+  s_991b1d4048999f::t_cdc00f29106668 3
+skills/forge-run/nodes/N2-enter-feature.md
+  s_991b1d4048999f::t_33f06fef90ea0d 11
+  s_991b1d4048999f::t_f676c31449c69f 3
+  s_991b1d4048999f::t_9df07876363785 14
+  s_991b1d4048999f::t_b33a02ce5b3921 77
+skills/forge-run/nodes/N3-execute-task.md
+  s_991b1d4048999f::t_cd296e95dd1128 15,19-23
+skills/forge-frontend-engineer/SKILL.md
+  s_991b1d4048999f::t_162a75698ef164 106
+skills/forge-implementer/dispatch-prompt.md
+  s_991b1d4048999f::t_162a75698ef164 36
+skills/forge-run/nodes/N6-qa-eval.md
+  s_991b1d4048999f::t_cd296e95dd1128 33,74
+  s_991b1d4048999f::t_fbb3c24c98f656 130,132-133
+skills/forge-code-reviewer/dispatch-prompt.md
+  s_991b1d4048999f::t_518c7734f233f3 9-13
+skills/forge-security/dispatch-prompt.md
+  s_991b1d4048999f::t_24bc9d6578c318 56-57
+codex/README.md
+  s_991b1d4048999f::t_162a75698ef164 18
+install-codex.sh
+  s_991b1d4048999f::t_ca6aeb6024a602 30-41
+skills/forge-qa-engineer/SKILL.md
+  s_991b1d4048999f::t_b131c8b685c34b 39
+  s_991b1d4048999f::t_162a75698ef164 29
+skills/forge-run/nodes/N5-mark-done.md
+  s_991b1d4048999f::t_bc9d0709c60d02 23,26-33,37
+  s_991b1d4048999f::t_7cdb29f2c8531c 7
+  s_991b1d4048999f::t_5c9a16b42a1757 38
+skills/forge-spec-writer/SKILL.md
+  s_991b1d4048999f::t_b164c693fa561c 60-61,64
+  s_991b1d4048999f::t_c1df100209b859 65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "185f7ed06f6a24a3e699f4ac7eda5beb7303d231",
+  "prompts": {},
+  "sessions": {
+    "s_991b1d4048999f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc457f00-7836-4b76-aae4-5bbf9c974950",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
