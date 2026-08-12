@@ -1,6 +1,6 @@
 # N4: 门禁
 
-触发时点：Solo 道在 feature 边界对全量 diff 跑一次；Standard/Swarm 道每单元完成后跑。
+触发时点：Standard/Swarm 道每单元完成后跑一轮（单元轮）；**所有道**在 feature 退出边界跑一轮（边界轮，`task: boundary`）——Solo 道对全量 feature diff，Standard/Swarm 道对边界增量 diff（安全全量重审见 N6），无增量时门禁记录写「边界无增量」即过。
 
 进入时置 `stage: REVIEWING`（门是只读的，中断重派无副作用），追加 METRICS 行。
 
@@ -22,19 +22,19 @@
 
 ### 合并门（默认）
 
-派一个 Reviewer subagent（`../forge-code-reviewer/dispatch-prompt.md`，审查模式）：
+派一个 Reviewer subagent（`../../forge-code-reviewer/dispatch-prompt.md`，审查模式）：
 
 - 传入上下文包 + 本轮 diff + 档
-- 职责：质量 / 逻辑 / 规范 + Spec 核对（参照 `../forge-implementer/spec-reviewer-prompt.md` 清单）+ OWASP 顺带
+- 职责：质量 / 逻辑 / 规范 + Spec 核对（参照 `../../forge-implementer/spec-reviewer-prompt.md` 清单）+ OWASP 顺带
 - 附加检查：文件单一职责；与既有实现重复；文件过大（只看新增）；测试是否断言行为而非机械
 
 ### 三门（并行，同一 diff 快照）
 
 一条消息同时派发，互不等待。派发后到收口前 Controller 不改代码：
 
-1. **Spec 门** — `../forge-implementer/spec-reviewer-prompt.md`
+1. **Spec 门** — `../../forge-implementer/spec-reviewer-prompt.md`
 2. **Reviewer 门** — 审查模式。本档不做 OWASP（安全门独占）
-3. **安全门** — `../forge-security/dispatch-prompt.md`。省略条件：命中复审豁免，或未命中 N6 安全触发清单。省略时 Reviewer 恢复 OWASP（红线 6）
+3. **安全门** — `../../forge-security/dispatch-prompt.md`。省略条件：命中复审豁免，或未命中 N6 安全触发清单。省略时 Reviewer 恢复 OWASP（红线 6）
 
 ## 汇总与修复回路
 
@@ -62,7 +62,7 @@
 
 ## 落盘：门禁记录
 
-每轮 N4 写一份（含零意见）：Standard/Swarm 道 `review/{T-编号}.md`；Solo 道 `review/boundary.md`。它是 N5 打勾断言与 stage 重入的凭据。
+每轮 N4 写一份（含零意见）：单元轮 = `review/{T-编号}.md`；边界轮（任何道）= `review/boundary.md`。它是 N5 打勾断言与 stage 重入的凭据。
 
 ```markdown
 # {T-编号 | boundary} 门禁记录 — {合并门|三门}

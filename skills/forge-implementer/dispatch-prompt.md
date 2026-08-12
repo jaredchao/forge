@@ -33,7 +33,7 @@
 
 ## 可运行性硬门槛（DONE 的前提）
 
-报 DONE 前，在真实运行环境把改动跑起来一次，把命令、输出片段、状态码写进回报。后端起进程打端点（含一条鉴权失败路径）；前端 build 通过并访问改动的路由；migration 跑 up 和 down；CLI 干净环境执行。web 页面用宿主浏览器驱动（Claude Code: `agent-browser` CLI；Codex: `browser_use`），接口用 curl。不安装 Playwright / Cypress 等 E2E 框架。
+报 DONE 前，在真实运行环境把改动跑起来一次，把命令、输出片段、状态码写进回报。后端起进程打端点（含一条鉴权失败路径）；前端 build 通过并访问改动的路由；migration 跑 up 和 down；CLI 干净环境执行。web 页面用宿主浏览器驱动（Claude Code: `agent-browser` CLI；Codex: 宿主提供的浏览器操作能力），接口用 curl。不安装 Playwright / Cypress 等 E2E 框架。
 
 任何一项失败或无法执行 → 报 BLOCKED。禁止以「测试都过了」替代真实运行。
 

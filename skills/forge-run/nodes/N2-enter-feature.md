@@ -1,6 +1,6 @@
 # N2: 进入 Feature（选道）
 
-1. 读取该 feature 的 requirements.md、design.md、tasks.md、test-plan.md。
+1. 读取该 feature 的 requirements.md、design.md、tasks.md、test-plan.md。test-plan 缺失（旧格式项目）→ 不阻塞，QA 按「无 test-plan 回退」逐 AC 执行。
 2. 断点恢复：`[x]` 跳过，`[DROPPED]` 跳过，`[CHANGED]` 按更新后描述执行。
 3. 该 feature 全部任务已完成 → 确认边界满配已跑（见 N6），再进入下一 feature。
 
@@ -8,10 +8,10 @@
 
 校验 Git 现场，禁止盲目续跑或盲目重做：
 
-1. **Commit**：当前 `git rev-parse --short HEAD` 与基线 `git_commit` 是否一致。
+1. **Commit**：当前 `git rev-parse --short HEAD` 与基线 `git_commit` 是否一致。Solo 道逐切片 commit，基线由 Controller 在每个切片 commit 后刷新（见下方 Solo 道第 6 步）——恢复时比对的是**最近一次已接受切片**的基线，不是 feature 起点。
 2. **改动差集**：当前 porcelain 清单减基线 `git_dirty_files` = 新增改动集。判据是「相对基线有无新增」，不是「worktree 是否 clean」。基线读不到 `git_dirty_files` 时回退读旧字段 `dirty_files`；两者都没有才视为空。
 3. **状态文件剔除**：`RUN_STATE.md`、`STATUS.md`、`METRICS.jsonl`、`review/*.md` 是 Controller 自写的，从差集剔除。「规格被改」只认 requirements / design / tasks / test-plan。
-4. **活动单元有效**：RUN_STATE 的 `task` 在 tasks.md 中存在且未完成。`lane: swarm` 时改判 `parallel` 列表内每个 task，并走「并行现场的恢复」。
+4. **活动单元有效**：按道判——`standard`：`task` 在 tasks.md 中存在且未完成；`solo`：`task` 取值为 `S*` 或 `boundary`，校验 `slice` 字段与 tasks.md 切片总数自洽（已完成切片数 ≤ 总数），不要求 `S*` 出现在 tasks.md；`swarm`：改判 `parallel` 列表内每个 task，走「并行现场的恢复」。
 
 分支（自上而下取首个命中）：
 
@@ -74,7 +74,7 @@
 3. 方向错 → 带意见重派 S1。误判过大 → 升级 Standard 道。
 4. 方向对 → 派实现 agent，范围 = 剩余全部切片，一次派发连续做完。每切片 commit 并回报。
 5. 实现 agent 自跑测试与真实自查（见其 dispatch prompt）。中途不派门禁、不派 QA。
-6. Controller 每收到切片 commit 就更新 RUN_STATE `slice` 字段。
+6. Controller 每收到切片 commit：更新 RUN_STATE `slice` 字段，**并刷新恢复基线**（`git_commit` = 该切片 commit、`git_dirty_files` = 当前 porcelain 清单）。切片 commit 是已接受的产出，不刷新基线会让恢复校验把它误判为「commit 变了 → BLOCKED」。
 7. 全部切片完成 → 进 feature 退出边界：N4 门禁（全量 diff）→ N6 满配 QA + 安全全量审查 → N5 统一落盘。
 
 ### Swarm 前置：worktree 隔离

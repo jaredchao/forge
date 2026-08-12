@@ -53,3 +53,5 @@
 ```
 
 PASS = 无 High/Critical。FINDINGS = 存在 High/Critical（或多个 Medium），修复后复审。BLOCKED = 缺必要信息，附诊断。
+
+结论标签只是汇总，不决定单条发现的命运：**全部发现无论严重度都逐条进 N4 处置**——规格内的 Medium/Low = 实质必修，规格外的 = 提议待拍板。报 PASS 但带 Medium 发现时，那条发现照样要有处置，不随标签放行。

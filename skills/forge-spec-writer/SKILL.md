@@ -57,8 +57,11 @@ description: 将需求文档解析为结构化的 requirements.md、design.md、
 {PROJECT_DIR}/docs/specs/{N}.{feature-name}/
 ├── requirements.md
 ├── design.md
-└── tasks.md
+├── tasks.md
+└── test-plan.md
 ```
+
+test-plan.md 从 requirements 派生，生成规则同 `../forge-start/prd.md` 的 Step 10.5：五类源（US 旅程 / AC / BR / 边界 / 安全约束）硬覆盖，每 US 恰好 1 条旅程 TC，每条 TC 带溯源编号。**四件缺一不可**——`forge-run` 的 N2 与 QA 按 test-plan 逐条执行取证。
 
 > **粒度控制**：单个 feature 的 tasks.md 控制在 **5-8 个任务**（上限 10），按纵向切片拆。质量门按 task 收固定成本，切得越碎总开销越高——详见「任务拆解原则」。需求过大应拆成多个独立的编号 feature 目录（如 `2.user-auth-login`、`3.user-auth-register`），每个 feature 有自己的三件套。
 

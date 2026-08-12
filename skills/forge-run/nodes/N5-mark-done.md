@@ -4,7 +4,7 @@
 
 ## 步骤 0：前置断言
 
-校验门禁记录存在（Standard/Swarm：`review/{T-编号}.md`；Solo：`review/boundary.md`）、diff 基线相符、无 pending 意见。不通过 → 退回 N4，不得打 `[x]`。
+校验门禁记录存在、diff 基线相符、无 pending 意见。不通过 → 退回 N4，不得打 `[x]`。记录位置：单元轮 = `review/{T-编号}.md`；边界轮（任何道，`task: boundary`）= `review/boundary.md`。
 
 ## 步骤 1：回写 requirements.md 的 AC
 
@@ -20,13 +20,21 @@
 
 每条 Edit 的 `old_string` 必须含 AC 编号，写错行会匹配失败报错，无需整读回验。Edit 报错或编号不存在时才回读定位。禁止跳过 N6 猜测 AC 状态回写。
 
-## 步骤 2：标 tasks.md 并清场
+## 步骤 2：标 tasks.md 并清场（按道与轮次）
 
 1. 置 `stage: DONE`。
-2. Edit tasks.md：`- [ ]` → `- [x]`，仅改 checkbox。`old_string` 含 task 编号。Solo 道边界一次性标全部任务。
-3. 清场：`stage: IDLE`、清 `task`、清 `parallel`，刷新恢复基线（`git_commit` / `git_worktree` / `git_dirty_files`）。
+2. Edit tasks.md：`- [ ]` → `- [x]`，仅改 checkbox。`old_string` 含 task 编号。
+   - Standard 单元轮：标当前 task。
+   - Swarm 分支完成：标该分支 task，并把 `parallel` 内该分支 `stage` 置 `DONE`。**不清 `parallel`、不清场**——其他分支还在飞。
+   - Solo 边界轮：一次性标全部任务。
+3. 清场（`stage: IDLE`、清 `task`、清 `parallel`，刷新恢复基线）的时机：
+   - Standard：每单元轮完成后。
+   - Swarm：**全部分支合并收口后**，单分支完成不清场。
+   - Solo：边界轮完成后。
 4. 刷新 STATUS.md 的 done/total 与状态。
 5. 追加 METRICS `task_done`（或 `feature_done`）行，填 `fix_rounds`、`proposals`。
+
+边界轮（`task: boundary`，任何道）：任务多已 `[x]` 时本步只做 AC 全量回写（步骤 1）、补标遗漏、清场与 `feature_done` 记录。
 
 顺序固定 `DONE` → `[x]` → `IDLE`（红线 3）。每单元完成立即落盘，不批量。
 

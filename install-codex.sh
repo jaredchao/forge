@@ -27,8 +27,18 @@ cleanup "$CODEX_HOME/forge"
 
 # 新版：一个 symlink，Codex 启动时原生扫描 ~/.agents/skills/ 发现全部 forge skill
 mkdir -p "$AGENTS_SKILLS"
-ln -sfn "$FORGE_ROOT/skills" "$AGENTS_SKILLS/forge"
-echo "linked  $AGENTS_SKILLS/forge -> $FORGE_ROOT/skills"
+target="$AGENTS_SKILLS/forge"
+if [ -e "$target" ] || [ -L "$target" ]; then
+  if [ -L "$target" ] && [[ "$(readlink "$target")" == "$FORGE_ROOT"* ]]; then
+    : # 指向本仓库的旧链接，允许覆盖
+  else
+    echo "❌ $target 已存在且不属于本仓库（$(readlink "$target" 2>/dev/null || echo '非符号链接')）。" >&2
+    echo "   请先手动移除或改名后重试，本脚本不覆盖他人内容。" >&2
+    exit 1
+  fi
+fi
+ln -sfn "$FORGE_ROOT/skills" "$target"
+echo "linked  $target -> $FORGE_ROOT/skills"
 
 echo
 echo "完成。说明："

@@ -12,15 +12,15 @@
 
 ## 实现角色
 
-只有一个通用实现角色。派发 prompt = `../forge-implementer/dispatch-prompt.md` 全文 + 任务上下文包。实现 agent 按单元触及的层自行加载领域清单：
+只有一个通用实现角色。派发 prompt = `../../forge-implementer/dispatch-prompt.md` 全文 + 任务上下文包。实现 agent 按单元触及的层自行加载领域清单：
 
 | 触及 | 清单 |
 | ---- | ---- |
-| 服务端 API / 业务逻辑 | `../forge-backend-engineer/SKILL.md` |
-| Web UI | `../forge-frontend-engineer/SKILL.md` |
-| 数据库 schema / 迁移 | `../forge-database-engineer/SKILL.md` |
-| 初始化 / 构建 / CI / Docker | `../forge-platform-engineer/SKILL.md` |
-| 智能合约 | `../forge-contract-engineer/SKILL.md` |
+| 服务端 API / 业务逻辑 | `../../forge-backend-engineer/SKILL.md` |
+| Web UI | `../../forge-frontend-engineer/SKILL.md` |
+| 数据库 schema / 迁移 | `../../forge-database-engineer/SKILL.md` |
+| 初始化 / 构建 / CI / Docker | `../../forge-platform-engineer/SKILL.md` |
+| 智能合约 | `../../forge-contract-engineer/SKILL.md` |
 
 模型档见全局红线第 13 条。
 

@@ -30,7 +30,7 @@ FULL 挂在 feature 退出边界：Controller 认定该 feature 无待执行任�
 
 ## 执行方式
 
-派 QA subagent（`../forge-qa-engineer/dispatch-prompt.md`），派发 prompt 必须声明 `QA_MODE: SMOKE | FULL`。在 N3 上下文包上追加：
+派 QA subagent（`../../forge-qa-engineer/dispatch-prompt.md`），派发 prompt 必须声明 `QA_MODE: SMOKE | FULL`。在 N3 上下文包上追加：
 
 1. QA_MODE 与本轮范围（SMOKE：关联 AC/BR/TC 清单；FULL：整个 feature）
 2. requirements / design / tasks / test-plan 路径、触发原因
@@ -71,7 +71,7 @@ FULL 挂在 feature 退出边界：Controller 认定该 feature 无待执行任�
 | 结果 | 后续 |
 | ---- | ---- |
 | PASS | 提取「AC 回写指令」透传 N5 → 继续。QA 报告的「测试缺口」非空 → 当场派实现 agent 补测（不重跑 QA），缺口写入门禁记录 |
-| FAIL | 按 `../forge-implementer/bugfix-prompt.md` 派修复（BUG-{id}，传症状与复现线索）→ bugfix diff 先回门（见下）→ scoped 复验，最多 3 轮。AC 按结算规则处理 |
+| FAIL | 按 `../../forge-implementer/bugfix-prompt.md` 派修复（BUG-{id}，传症状与复现线索）→ bugfix diff 先回门（见下）→ scoped 复验，最多 3 轮。AC 按结算规则处理 |
 | BLOCKED | QA subagent 先自诊断（env / 端口 / 依赖 / 启动命令），2 轮无果才升级用户。不把「启动服务器」踢给用户 |
 | MANUAL_REQUIRED | 输出手动清单；PASS 部分透传 N5 打 `[x]`，MANUAL 部分标 `⚠️ MANUAL` |
 
@@ -127,5 +127,7 @@ Controller 把回报原样写入 `security/{N}.{feature}.md`。
 | 结果 | 后续 |
 | ---- | ---- |
 | PASS | 记录路径，继续 |
-| FINDINGS | High/Critical 必修 → 修复后 scoped 复验安全门（`模式: 复验`），最多 3 轮。未清零禁入 N8 |
+| FINDINGS | High/Critical 必修 → **修复 diff 走完整回路**：合并门 scoped 审查（`模式: 复验`）→ 安全门 scoped 复验 → 修复触及已验 TC 的实现时，受影响 TC 由 QA scoped 复验重跑。最多 3 轮。未清零禁入 N8 |
 | BLOCKED | subagent 自诊断，无果升级用户 |
+
+安全修复不例外于「bugfix diff 回门」纪律：修复产生的新代码同样要过 Reviewer 与受影响 TC，只复验安全门会让修复引入的缺陷直进 N8。

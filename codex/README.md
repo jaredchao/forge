@@ -15,7 +15,7 @@ Forge 采用 skill-native 结构（借鉴 [obra/superpowers](https://github.com/
 ## 前置
 
 - subagent 并行派发需要 `multi_agent` 功能（近期版本默认 stable 开启）：`codex features list` 确认；未开启则 `codex features enable multi_agent`。
-- **浏览器验收用 Codex 原生 `browser_use`**（需要系统级操作时 `computer_use`），无需配置任何 MCP 浏览器服务——forge 不使用 Playwright / Cypress 之类的 E2E 框架。
+- **浏览器验收用 Codex 提供的浏览器/计算机操作能力**——`browser_use` / `computer_use` / Computer 插件，不同版本打包方式不同，以 `codex features list` 与官方文档为准（可能需要安装官方插件）。forge 不使用 Playwright / Cypress 之类的 E2E 框架。
 - Figma 等可选能力按需在 `~/.codex/config.toml` 的 `[mcp_servers]` 配置；未配置时相关步骤自动降级并在回报中说明。
 
 ## 使用

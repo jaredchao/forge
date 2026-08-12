@@ -74,7 +74,7 @@ npx vitest run --reporter=verbose
 
 ### 4. 运行 E2E（宿主浏览器驱动）
 
-web E2E 用**宿主自带的浏览器驱动**——Claude Code 用 `agent-browser` CLI，Codex 用原生 `browser_use`。按用户故事的语义走流程，记录动作、断言与截图。
+web E2E 用**宿主自带的浏览器驱动**——Claude Code 用 `agent-browser` CLI，Codex 用宿主提供的浏览器操作能力（以实际可用为准）。按用户故事的语义走流程，记录动作、断言与截图。
 
 **不安装、不生成传统 E2E 框架**（Playwright / Cypress 等）。项目本来就有 E2E 命令的，在第 3 步「运行测试」里照常跑即可。
 
@@ -85,7 +85,7 @@ web E2E 用**宿主自带的浏览器驱动**——Claude Code 用 `agent-browse
 如果变更涉及 UI 组件：
 
 1. 确保开发服务器运行中（`npm run dev`）
-2. 使用宿主浏览器驱动（Claude Code：`agent-browser` CLI；Codex：原生 `browser_use`）：
+2. 使用宿主浏览器驱动（Claude Code：`agent-browser` CLI；Codex：宿主提供的浏览器操作能力）：
    - 打开关键页面
    - 截图
    - 与 `specs/{feature-name}/screenshots/` 中的基准截图对比
