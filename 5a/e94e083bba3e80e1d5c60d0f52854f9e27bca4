@@ -1,0 +1,23 @@
+matt-flow/agents-md-snippet.md
+  s_991b1d4048999f::t_c9f3f62d7dab53 1-18
+matt-flow/commands/run-tickets.md
+  s_991b1d4048999f::t_a7fa397d6d06b1 1-33
+matt-flow/README.md
+  s_991b1d4048999f::t_4abb433a8d339d 1-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "5ae94e083bba3e80e1d5c60d0f52854f9e27bca4",
+  "prompts": {},
+  "sessions": {
+    "s_991b1d4048999f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc457f00-7836-4b76-aae4-5bbf9c974950",
+        "model": "claude-fable-5"
+      },
+      "human_author": "muluo <mengchao1027@gmail.com>"
+    }
+  }
+}
